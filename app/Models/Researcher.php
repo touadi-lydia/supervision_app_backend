@@ -13,7 +13,8 @@ class Researcher extends Model
     protected $primaryKey = 'researcher_id';
     public $incrementing = false;
     protected $keyType = 'string';
-    
+    public $timestamps = true;
+
     protected $fillable = [
         'researcher_id',
         'full_name',
@@ -29,6 +30,7 @@ class Researcher extends Model
         'dblp_url',
         'google_scholar_url',
         'researchgate_url',
-        'personal_website_url'
+        'personal_website_url',
+        'user_id'
     ];
 }
