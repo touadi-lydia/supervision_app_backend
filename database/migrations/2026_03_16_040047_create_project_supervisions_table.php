@@ -10,8 +10,10 @@ return new class extends Migration
     {
         Schema::create('project_supervisions', function (Blueprint $table) {
             $table->id();
-            $table->string('supervisor1_id')->nullable();
+            $table->string('supervisor1_id');
             $table->string('supervisor2_id')->nullable();
+            $table->string('student1_id');
+            $table->string('student2_id')->nullable();
             $table->enum('type', ['project', 'thesis', 'dissertation'])->default('project');
             $table->string('title', 500);
             $table->string('theme')->nullable();
@@ -23,8 +25,10 @@ return new class extends Migration
             $table->enum('status', ['planned', 'in_progress', 'completed', 'cancelled', 'postponed'])->default('planned');
             $table->timestamps();
             
-            $table->foreign('supervisor1_id')->references('researcher_id')->on('researchers')->onDelete('set null');
-            $table->foreign('supervisor2_id')->references('researcher_id')->on('researchers')->onDelete('set null');
+            $table->foreign('supervisor1_id')->references('researcher_id')->on('researchers')->cascadeOnDelete();
+            $table->foreign('supervisor2_id')->references('researcher_id')->on('researchers')->nullOnDelete();
+            $table->foreign('student1_id')->references('student_id')->on('students')->cascadeOnDelete();
+            $table->foreign('student2_id')->references('student_id')->on('students')->nullOnDelete();
         });
     }
 

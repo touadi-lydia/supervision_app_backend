@@ -5,6 +5,7 @@ namespace Database\Factories;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use App\Models\ProjectSupervision;
 use App\Models\Researcher;
+use App\Models\Student;
 
 class ProjectSupervisionFactory extends Factory
 {
@@ -17,6 +18,10 @@ class ProjectSupervisionFactory extends Factory
         $supervisor1 = !empty($researcherIds) ? $this->faker->randomElement($researcherIds) : null;
         $supervisor2 = !empty($researcherIds) && $this->faker->boolean(30) ? $this->faker->randomElement($researcherIds) : null;
         
+        $studentsIds = \App\Models\Student::pluck('student_id')->toArray();
+        $student1 =$this->faker->randomElement($studentsIds);
+        $student2 =$this->faker->boolean(30) ? $this->faker->randomElement($researcherIds) : null;
+        
         // Handle real_end_date safely
         $realEndDate = null;
         if ($this->faker->boolean(30)) {
@@ -26,6 +31,8 @@ class ProjectSupervisionFactory extends Factory
         return [
             'supervisor1_id' => $supervisor1,
             'supervisor2_id' => $supervisor2,
+            'student1_id' => $student1,
+            'student2_id' => $student2,
             'type' => $this->faker->randomElement(['project', 'thesis', 'dissertation']),
             'title' => $this->faker->sentence(8),
             'theme' => $this->faker->randomElement(['AI', 'Security', 'Networks', 'Data Science']),

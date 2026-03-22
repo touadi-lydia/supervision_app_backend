@@ -93,17 +93,39 @@ class DatabaseSeeder extends Seeder
         $this->command->info('🔗 Establishing relationships...');
         
         $researcherIds = DB::table('researchers')->pluck('researcher_id')->toArray();
+        $studentsIds = DB::table('students')->pluck('student_id')->toArray();
         
-        if (!empty($researcherIds)) {
+        if (!empty($researcherIds)&&!empty($studentsIds)) {
             // Update project supervisions with random supervisors
             $projectIds = DB::table('project_supervisions')->pluck('id')->toArray();
             $updatedCount = 0;
             
             foreach ($projectIds as $projectId) {
+                 $student1 = $studentsIds[array_rand($studentsIds)];
+                 $student2 = null;
+                if (rand(0, 1) === 1 && count($studentsIds) > 1) {
+                    // Pick a different researcher for student2 2
+                    do {
+                        $student2 = $studentsIds[array_rand($studentsIds)];
+                    } while ($student2 === $student1);
+                } 
+
+                 $supervisor1 = $researcherIds[array_rand($researcherIds)];
+                 $supervisor2 = null;
+                if (rand(0, 1) === 1 && count($researcherIds) > 1) {
+                    // Pick a different researcher for supervisor 2
+                    do {
+                        $supervisor2 = $researcherIds[array_rand($researcherIds)];
+                    } while ($supervisor2 === $supervisor1);
+                } 
+                
                 DB::table('project_supervisions')
                     ->where('id', $projectId)
                     ->update([
-                        'supervisor1_id' => $researcherIds[array_rand($researcherIds)]
+                        'supervisor1_id' => $supervisor1,
+                        'supervisor2_id' => $supervisor2,
+                        'student1_id' => $student1,
+                        'student2_id' => $student2,
                     ]);
                 $updatedCount++;
             }

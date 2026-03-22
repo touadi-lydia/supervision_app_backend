@@ -9,7 +9,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('students', function (Blueprint $table) {
-            $table->id();
+            $table->string('student_id')->primary(); // Matricule ESI
             $table->string('first_name');
             $table->string('last_name');
             $table->string('institution')->nullable();
