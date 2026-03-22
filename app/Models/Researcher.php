@@ -17,6 +17,7 @@ class Researcher extends Model
 
     protected $fillable = [
         'researcher_id',
+        'user_id',
         'full_name',
         'email',
         'phone',
@@ -33,4 +34,9 @@ class Researcher extends Model
         'personal_website_url',
         'user_id'
     ];
+
+    public function user()
+    {
+        return $this->belongsTo(User::class);
+    }
 }

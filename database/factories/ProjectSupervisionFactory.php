@@ -20,7 +20,7 @@ class ProjectSupervisionFactory extends Factory
         
         $studentsIds = \App\Models\Student::pluck('student_id')->toArray();
         $student1 =$this->faker->randomElement($studentsIds);
-        $student2 =$this->faker->boolean(30) ? $this->faker->randomElement($researcherIds) : null;
+        $student2 =$this->faker->boolean(30) ? $this->faker->randomElement($studentsIds) : null;
         
         // Handle real_end_date safely
         $realEndDate = null;

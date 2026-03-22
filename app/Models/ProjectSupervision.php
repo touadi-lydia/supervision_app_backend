@@ -23,7 +23,7 @@ class ProjectSupervision extends Model
         'theme',
         'summary',
         'key_words',
-        'start_date',
+        'start_date', 
         'prevented_date',
         'real_end_date',
         'status'

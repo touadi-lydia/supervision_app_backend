@@ -64,15 +64,19 @@ class DatabaseSeeder extends Seeder
         
         // Create 10 users with various roles
         $this->command->info('  Creating users...');
-        User::factory(10)->create();
+        User::factory(15)->create();
         
         // Create 20 students
         $this->command->info('  Creating students...');
         Student::factory(20)->create();
         
         // Create 15 researchers
-        $this->command->info('  Creating researchers...');
-        Researcher::factory(15)->create();
+         $userIds = DB::table('users')->pluck('id')->toArray();
+        foreach ($userIds as $userId) {
+            Researcher::factory()->create([
+                'user_id' => $userId,
+            ]);
+        }
         
         // Create 8 previous researches
         $this->command->info('  Creating previous researches...');
@@ -85,7 +89,8 @@ class DatabaseSeeder extends Seeder
         // Create 10 research supervisions
         $this->command->info('  Creating research supervisions...');
         ResearchSupervision::factory(10)->create();
-        
+
+
         // ==========================================
         // STEP 5: Update project supervisions with real researcher IDs
         // ==========================================
@@ -306,9 +311,9 @@ class DatabaseSeeder extends Seeder
         $this->command->info('╚══════════════════════════════════════════════════════════════╝');
         $this->command->info('');
         $this->command->info('Final Statistics:');
-        $this->command->info('  • Users: 15 (10 factory + 5 specific)');
+        $this->command->info('  • Users: 15 (10 factory + 5 specific)'.DB::table('users')->count());
         $this->command->info('  • Students: 20');
-        $this->command->info('  • Researchers: 15');
+        $this->command->info('  • Researchers: '.DB::table('researchers')->count());
         $this->command->info('  • Previous Researches: 8');
         $this->command->info('  • Project Supervisions: 10');
         $this->command->info('  • Research Supervisions: 10');

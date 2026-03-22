@@ -66,6 +66,11 @@ class User extends Authenticatable
     {
         return $this->role === 'supervisor';
     }
+    
+    public function researcher()
+    {
+        return $this->hasOne(Researcher::class);
+    }
 
     // Two-factor authentication methods
     public function generateTwoFactorCode(): void

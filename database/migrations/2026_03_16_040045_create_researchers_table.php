@@ -10,6 +10,7 @@ return new class extends Migration
     {
         Schema::create('researchers', function (Blueprint $table) {
             $table->string('researcher_id')->primary(); // Matricule ESI
+            $table->foreignId('user_id')->unique()->cascadeOnDelete()->nullable();
             $table->string('full_name');
             $table->string('email')->nullable();
             $table->string('phone')->nullable();
