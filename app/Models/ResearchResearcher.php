@@ -1,0 +1,20 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+
+class ResearchResearcher extends Model
+{
+    use HasFactory;
+
+    // Force Laravel to use the correct table name
+    protected $table = 'research_researcher';
+
+    protected $fillable = [
+        'researcher_id',
+        'research_id',
+        'role',
+    ];
+}
