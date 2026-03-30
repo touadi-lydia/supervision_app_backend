@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\User;
 use App\Services\AuthService;
+use App\Notifications\TwoFactorCodeNotification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
@@ -66,8 +68,8 @@ class AuthController extends Controller
             ]);
         }
 
-        $user->password            = Hash::make($request->new_password);
-        $user->password_changed_at = now();
+        $user->password               = Hash::make($request->new_password);
+        $user->password_changed_at    = now();
         $user->reinitialized_password = true;
         $user->save();
 
@@ -131,5 +133,54 @@ class AuthController extends Controller
         $user->tokens()->delete();
         $user->delete();
         return response()->json(['message' => 'Account deleted successfully'], 200);
+    }
+
+    public function verifyTwoFactor(Request $request)
+    {
+        $request->validate([
+            'email' => 'required|email|exists:users,email',
+            'code'  => 'required|string',
+        ]);
+
+        $user = User::where('email', $request->email)->first();
+
+        if (!$user->two_factor_code || $request->code != $user->two_factor_code) {
+            return response()->json(['status' => false, 'message' => 'Invalid verification code'], 401);
+        }
+
+        if (now()->isAfter($user->two_factor_expires_at)) {
+            return response()->json(['status' => false, 'message' => 'Verification code has expired'], 401);
+        }
+
+        $user->resetTwoFactorCode();
+
+        $token = $user->createToken('auth_token', ['*'])->plainTextToken;
+
+        return response()->json([
+            'status'       => true,
+            'access_token' => $token,
+            'user'         => $user,
+        ], 200);
+    }
+
+    public function resendTwoFactor(Request $request)
+    {
+        $request->validate([
+            'email' => 'required|email|exists:users,email',
+        ]);
+
+        $user = User::where('email', $request->email)->first();
+
+        if (!$user->two_factor_enabled) {
+            return response()->json(['status' => false, 'message' => '2FA is not enabled for this account'], 400);
+        }
+
+        $user->generateTwoFactorCode();
+        $user->notify(new TwoFactorCodeNotification((string) $user->two_factor_code));
+
+        return response()->json([
+            'status'  => true,
+            'message' => 'A new verification code has been sent to your email',
+        ], 200);
     }
 }

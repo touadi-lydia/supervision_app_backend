@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\User;
+use App\Notifications\TwoFactorCodeNotification;
 use Illuminate\Support\Facades\Hash;
 
 class AuthService
@@ -34,7 +35,8 @@ class AuthService
 
         if ($user->two_factor_enabled) {
             $user->generateTwoFactorCode();
-            return ['status' => '2fa_required', 'code' => 200];
+            $user->notify(new TwoFactorCodeNotification((string) $user->two_factor_code));
+            return ['status' => '2fa_required', 'message' => 'A verification code has been sent to your email', 'code' => 200];
         }
 
         return $this->generateToken($user);
