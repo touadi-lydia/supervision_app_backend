@@ -15,9 +15,20 @@ class ResearchSupervisionsSeeder extends Seeder
         $researchers = Researcher::pluck('researcher_id')->toArray();
 
         ResearchSupervision::factory()->count(20)->make()->each(function ($supervision) use ($researchers, $faker) {
-            $supervision->researcher1_id = $faker->randomElement($researchers);
-            $supervision->supervisor1_id = $faker->randomElement($researchers);
-            $supervision->supervisor2_id = $faker->optional()->randomElement($researchers);
+
+        
+            $supervisor1 = $faker->randomElement($researchers);
+
+            $remaining = array_diff($researchers, [$supervisor1]);
+            $supervisor2 = $faker->optional()->randomElement($remaining);
+
+            $remainingForResearcher = array_diff($researchers, [$supervisor1]);
+            $researcher1 = $faker->randomElement($remainingForResearcher);
+
+            $supervision->researcher1_id = $researcher1;
+            $supervision->supervisor1_id = $supervisor1;
+            $supervision->supervisor2_id = $supervisor2;
+
             $supervision->save();
         });
     }
