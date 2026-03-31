@@ -14,6 +14,16 @@ class StudentResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        return parent::toArray($request);
+        return [
+            'student_id'=>$this->student_id,
+            'first_name'=>$this->first_name ,
+            'last_name'=>$this->last_name ,
+            //'email'=>$this->email ,
+            'institution' =>$this->institution, 
+            'level' => $this->level, 
+            'speciality'=>$this->speciality,
+            'status'=>$this->status,
+            'academic_year'=>$this->academic_year,
+        ];
     }
 }

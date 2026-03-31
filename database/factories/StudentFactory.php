@@ -20,6 +20,7 @@ class StudentFactory extends Factory
             'speciality' => $this->faker->randomElement(['AI', 'Networks', 'Security', 'Software Engineering', 'Data Science']),
             'academic_year' => '2025/2026',
             'status' => $this->faker->randomElement(['active', 'inactive', 'graduated', 'suspended']),
+            // 'email' => $this->faker->unique()->email(),
         ];
     }
 }

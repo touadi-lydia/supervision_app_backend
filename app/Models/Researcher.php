@@ -32,11 +32,21 @@ class Researcher extends Model
         'google_scholar_url',
         'researchgate_url',
         'personal_website_url',
-        'user_id'
     ];
+
 
     public function user()
     {
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(User::class ,'user_id', 'id');
+    }
+    
+    public function supervisedProjects1()
+    {
+        return $this->hasMany(ProjectSupervision::class, 'supervisor1_id', 'researcher_id');
+    }
+
+    public function supervisedProjects2()
+    {
+        return $this->hasMany(ProjectSupervision::class, 'supervisor2_id', 'researcher_id');
     }
 }

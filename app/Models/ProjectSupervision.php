@@ -28,4 +28,33 @@ class ProjectSupervision extends Model
         'real_end_date',
         'status'
     ];
+    // Supervisor 1
+    public function supervisor1()
+    {
+        return $this->belongsTo(Researcher::class, 'supervisor1_id', 'researcher_id');
+    }
+
+    // Supervisor 2 (nullable)
+    public function supervisor2()
+    {
+        return $this->belongsTo(Researcher::class, 'supervisor2_id', 'researcher_id');
+    }
+
+    // Student 1
+    public function student1()
+    {
+        return $this->belongsTo(Student::class, 'student1_id', 'student_id');
+    }
+
+    // Student 2 (nullable)
+    public function student2()
+    {
+        return $this->belongsTo(Student::class, 'student2_id', 'student_id');
+    }
+    
+    protected $casts = [
+    'start_date'     => 'date',
+    'prevented_date' => 'date',
+    'real_end_date'  => 'date',
+    ];
 }

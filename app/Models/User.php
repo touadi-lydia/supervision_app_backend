@@ -69,7 +69,7 @@ class User extends Authenticatable
     
     public function researcher()
     {
-        return $this->hasOne(Researcher::class);
+        return $this->hasOne(Researcher::class, 'user_id', 'id');
     }
 
     // Two-factor authentication methods
