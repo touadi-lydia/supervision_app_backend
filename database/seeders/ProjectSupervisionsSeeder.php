@@ -15,11 +15,22 @@ class ProjectSupervisionsSeeder extends Seeder
         $researchers = Researcher::pluck('researcher_id')->toArray();
 
         for ($i = 0; $i < 20; $i++) {
+
+            // interns
+            $intern1 = fake()->randomElement($students);
+            $remainingStudents = array_diff($students, [$intern1]);
+            $intern2 = fake()->optional()->randomElement($remainingStudents);
+
+            // supervisors
+            $supervisor1 = fake()->randomElement($researchers);
+            $remainingResearchers = array_diff($researchers, [$supervisor1]);
+            $supervisor2 = fake()->optional()->randomElement($remainingResearchers);
+
             ProjectSupervision::create([
-                'intern1_id' => fake()->randomElement($students),
-                'intern2_id' => fake()->optional()->randomElement($students),
-                'supervisor1_id' => fake()->randomElement($researchers),
-                'supervisor2_id' => fake()->optional()->randomElement($researchers),
+                'intern1_id' => $intern1,
+                'intern2_id' => $intern2,
+                'supervisor1_id' => $supervisor1,
+                'supervisor2_id' => $supervisor2,
 
                 'type' => fake()->randomElement(['pfe','spe','master']),
                 'title' => fake()->sentence(),
