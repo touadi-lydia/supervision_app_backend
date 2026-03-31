@@ -3,23 +3,28 @@
 namespace Database\Factories;
 
 use Illuminate\Database\Eloquent\Factories\Factory;
+use App\Models\Student; 
 
 class StudentFactory extends Factory
 {
+    protected $model = Student::class; 
+
     public function definition(): array
-    {   
-        $year = $this->faker->numberBetween(2018, 2023);
-        $number = $this->faker->unique()->numberBetween(1, 999);
-        $studentId = 'ESI-' . $year . '-' . str_pad($number, 3, '0', STR_PAD_LEFT);
+    {
+        $esiId = str_pad(fake()->numberBetween(0, 99), 2, '0', STR_PAD_LEFT)
+               . '/'
+               . str_pad(fake()->numberBetween(0, 99999), 5, '0', STR_PAD_LEFT);
+
         return [
-            'student_id' => $studentId,
-            'first_name' => $this->faker->firstName(),
-            'last_name' => $this->faker->lastName(),
-            'institution' => $this->faker->randomElement(['ESI', 'USTHB', 'ENP', 'UMBB']),
-            'level' => $this->faker->randomElement(['Bachelor 1', 'Bachelor 2', 'Bachelor 3', 'Master 1', 'Master 2', 'PhD']),
-            'speciality' => $this->faker->randomElement(['AI', 'Networks', 'Security', 'Software Engineering', 'Data Science']),
-            'academic_year' => '2025/2026',
-            'status' => $this->faker->randomElement(['active', 'inactive', 'graduated', 'suspended']),
+            'id' => (string) $esiId,
+            'first_name' => fake()->firstName(),
+            'last_name' => fake()->lastName(),
+            'email' => fake()->unique()->safeEmail(),
+            'institution' => fake()->company(),
+            'level' => fake()->randomElement(['1CP','2CP','1CS','2CS','3CS']),
+            'speciality' => fake()->word(),
+            'academic_year' => '2026',
+            'status' => fake()->randomElement(['active','inactive']),
         ];
     }
 }

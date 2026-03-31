@@ -10,10 +10,10 @@ return new class extends Migration
     {
         Schema::create('previous_researches', function (Blueprint $table) {
             $table->id();
-            $table->date('start_date')->nullable();
+            $table->date('start_date');
             $table->date('end_date')->nullable();
-            $table->string('title', 500);
-            $table->string('theme')->nullable();
+            $table->text('titre');
+            $table->text('theme');
             $table->text('resume')->nullable();
             $table->timestamps();
         });
