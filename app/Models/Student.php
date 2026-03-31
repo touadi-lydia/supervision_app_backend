@@ -10,14 +10,16 @@ class Student extends Model
     use HasFactory;
 
     protected $table = 'students';
-    protected $primaryKey = 'student_id';
+
+    protected $primaryKey = 'id';
     public $incrementing = false;
-    public $timestamps = true;
+    protected $keyType = 'string';
 
     protected $fillable = [
-        'student_id',
+        'id',
         'first_name',
         'last_name',
+        'email',
         'institution',
         'level',
         'speciality',
