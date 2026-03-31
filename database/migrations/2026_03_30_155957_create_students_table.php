@@ -10,19 +10,19 @@ return new class extends Migration
     {
         Schema::create('students', function (Blueprint $table) {
 
-            $table->string('id')->primary(); // IMPORTANT CHANGE
+    $table->string('id')->primary();
 
-            $table->string('first_name');
-            $table->string('last_name');
-            $table->string('email')->unique();
-            $table->string('institution')->nullable();
-            $table->string('level');
-            $table->string('speciality')->nullable();
-            $table->string('academic_year');
-            $table->string('status');
+    $table->string('first_name');
+    $table->string('last_name');
+    $table->string('email')->unique();
+    $table->string('institution')->nullable();
+    $table->string('level');
+    $table->string('speciality')->nullable();
+    $table->string('academic_year');
+    $table->string('status');
 
-            $table->timestamps();
-        });
+    $table->timestamps();
+  });
     }
 
     public function down(): void

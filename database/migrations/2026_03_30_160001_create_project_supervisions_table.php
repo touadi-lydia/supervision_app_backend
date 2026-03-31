@@ -10,10 +10,13 @@ return new class extends Migration
     {
         Schema::create('project_supervisions', function (Blueprint $table) {
             $table->id();
-            $table->string('intern1_id'); // matches students.id
+
+            $table->string('intern1_id');
             $table->string('intern2_id')->nullable();
-            $table->string('supervisor1_id'); // matches researchers.researcher_id
+
+            $table->string('supervisor1_id');
             $table->string('supervisor2_id')->nullable();
+
             $table->enum('type', ['pfe','spe','master']);
             $table->text('title');
             $table->string('theme');
@@ -25,12 +28,14 @@ return new class extends Migration
             $table->enum('status', ['completed','in_progress','cancelled','extended']);
             $table->timestamps();
 
+            // FOREIGN KEYS
             $table->foreign('intern1_id')->references('id')->on('students')->cascadeOnDelete();
             $table->foreign('intern2_id')->references('id')->on('students')->nullOnDelete();
+
             $table->foreign('supervisor1_id')->references('researcher_id')->on('researchers')->cascadeOnDelete();
-            $table->foreign('supervisor2_id')->references('researcher_id')->on('researchers')->cascadeOnDelete();
+            $table->foreign('supervisor2_id')->references('researcher_id')->on('researchers')->nullOnDelete();
         });
-    }
+    } 
 
     public function down(): void
     {

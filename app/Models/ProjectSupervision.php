@@ -14,6 +14,8 @@ class ProjectSupervision extends Model
     public $timestamps = true;
 
     protected $fillable = [
+        'student1_id',
+        'student2_id',
         'supervisor1_id',
         'supervisor2_id',
         'type',
@@ -21,7 +23,7 @@ class ProjectSupervision extends Model
         'theme',
         'summary',
         'key_words',
-        'start_date',
+        'start_date', 
         'prevented_date',
         'real_end_date',
         'status'

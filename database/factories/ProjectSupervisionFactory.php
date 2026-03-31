@@ -13,15 +13,11 @@ class ProjectSupervisionFactory extends Factory
         $students = Student::pluck('id')->toArray();
         $researchers = Researcher::pluck('researcher_id')->toArray();
 
-        // interns
         $intern1 = fake()->randomElement($students);
-        $remainingStudents = array_diff($students, [$intern1]);
-        $intern2 = fake()->optional()->randomElement($remainingStudents);
+        $intern2 = fake()->optional()->randomElement(array_diff($students, [$intern1]));
 
-        // supervisors
         $supervisor1 = fake()->randomElement($researchers);
-        $remainingResearchers = array_diff($researchers, [$supervisor1]);
-        $supervisor2 = fake()->optional()->randomElement($remainingResearchers);
+        $supervisor2 = fake()->optional()->randomElement(array_diff($researchers, [$supervisor1]));
 
         return [
             'intern1_id' => $intern1,
