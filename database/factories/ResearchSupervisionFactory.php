@@ -10,7 +10,7 @@ class ResearchSupervisionFactory extends Factory
     public function definition(): array
 {
     $researchers = Researcher::pluck('researcher_id')->toArray();
-
+ //here
    
     $supervisor1 = fake()->randomElement($researchers);
     $supervisor2 = fake()->optional()->randomElement(
