@@ -1,7 +1,7 @@
 <?php
-
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\DashboardController;
 
 // Public routes
 Route::post('/login',           [AuthController::class, 'login']);
@@ -21,6 +21,9 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // Admin only
     Route::middleware('admin')->group(function () {
-        Route::post('/create-user', [AuthController::class, 'createUser']);
+        Route::post('/create-user',              [AuthController::class, 'createUser']);
+        Route::get('/dashboard/stats',           [DashboardController::class, 'stats']);
+        Route::get('/dashboard/top-supervisors', [DashboardController::class, 'topSupervisors']);
+        Route::get('/dashboard/recent-interns',  [DashboardController::class, 'recentInterns']);
     });
 });
