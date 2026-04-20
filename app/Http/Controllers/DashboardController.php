@@ -31,13 +31,13 @@ class DashboardController extends Controller
             : 0;
 
         // --- bar chart: by type ---
-        $byType = [
-            'PFE'      => ProjectSupervision::where('type', 'pfe')->count(),
-            'Doctorat' => ResearchSupervision::where('type', 'doctorat')->count(),
-            'Master'   => ProjectSupervision::where('type', 'master')->count(),
-            'Research' => ResearchSupervision::count(),
-            'SPE'      => ProjectSupervision::where('type', 'spe')->count(),
-        ];
+      $byType = [
+    'PFE'      => ProjectSupervision::where('type', 'pfe')->count(),
+    'Doctorat' => ProjectSupervision::where('type', 'doctorat')->count(),
+    'Master'   => ProjectSupervision::where('type', 'master')->count(),
+    'Research' => ResearchSupervision::count(),
+    'SPE'      => ProjectSupervision::where('type', 'spe')->count(),
+];
 
         // --- line chart: by month ---
         $byMonth = [];
@@ -59,23 +59,25 @@ class DashboardController extends Controller
         ]);
     }
 
-    public function topSupervisors()
-    {
-        $supervisors = Researcher::with('user')->get()->map(function ($r) {
+   public function topSupervisors()
+{
+    $supervisors = Researcher::with('user')
+        ->withCount(['projectSupervisions', 'researchSupervisions'])
+        ->get()
+        ->map(function ($r) {
             return [
                 'id'                 => $r->researcher_id,
                 'full_name'          => $r->full_name,
                 'username'           => optional($r->user)->username,
-                'supervisions_count' => $r->projectSupervisions()->count()
-                                      + $r->researchSupervisions()->count(),
+                'supervisions_count' => $r->project_supervisions_count + $r->research_supervisions_count,
             ];
         })
         ->sortByDesc('supervisions_count')
         ->take(5)
         ->values();
 
-        return response()->json($supervisors);
-    }
+    return response()->json($supervisors);
+}
 
     public function recentInterns()
     {
