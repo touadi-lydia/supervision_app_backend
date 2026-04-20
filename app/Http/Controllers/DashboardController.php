@@ -1,6 +1,6 @@
 <?php
 namespace App\Http\Controllers;
-
+use Illuminate\Http\Request;
 use App\Models\ProjectSupervision;
 use App\Models\ResearchSupervision;
 use App\Models\Researcher;
@@ -29,6 +29,11 @@ class DashboardController extends Controller
         $vsLastYear = $lastYearCount > 0
             ? round((($thisYearCount - $lastYearCount) / $lastYearCount) * 100)
             : 0;
+             
+$completed = ProjectSupervision::where('status', 'completed')->count()
+           + ResearchSupervision::where('status', 'completed')->count();
+
+$defenseRate = $total > 0 ? round(($completed / $total) * 100) : 0;
 
         // --- bar chart: by type ---
       $byType = [
@@ -54,6 +59,8 @@ class DashboardController extends Controller
             'total_supervisions'   => $total,
             'total_interns'        => $totalInterns,
             'vs_last_year'         => $vsLastYear,
+            'supervisions_in_progress' => $current,
+            'defense_rate'              => $defenseRate,
             'by_type'              => $byType,
             'by_month'             => $byMonth,
         ]);
@@ -96,4 +103,25 @@ class DashboardController extends Controller
 
         return response()->json($interns);
     }
+public function supervisionsPerYear(Request $request)
+{
+    $type = $request->query('type', 'pfe');
+    $thisYear = now()->year;
+
+    $byMonth = [];
+    for ($m = 1; $m <= 12; $m++) {
+        if ($type === 'research') {
+            $count = ResearchSupervision::whereYear('start_date', $thisYear)
+                        ->whereMonth('start_date', $m)->count();
+        } else {
+            $count = ProjectSupervision::where('type', $type)
+                        ->whereYear('start_date', $thisYear)
+                        ->whereMonth('start_date', $m)->count();
+        }
+
+        $byMonth[] = ['month' => $m, 'count' => $count];
+    }
+
+    return response()->json($byMonth);
+}
 }

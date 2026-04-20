@@ -21,6 +21,7 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // Admin only
     Route::middleware('admin')->group(function () {
+       Route::get('/dashboard/supervisions-per-year', [DashboardController::class, 'supervisionsPerYear']);
         Route::post('/create-user',              [AuthController::class, 'createUser']);
         Route::get('/dashboard/stats',           [DashboardController::class, 'stats']);
         Route::get('/dashboard/top-supervisors', [DashboardController::class, 'topSupervisors']);
