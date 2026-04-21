@@ -2,6 +2,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\Admin\UserController;
 
 // Public routes
 Route::post('/login',           [AuthController::class, 'login']);
@@ -21,10 +22,19 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // Admin only
     Route::middleware('admin')->group(function () {
-       Route::get('/dashboard/supervisions-per-year', [DashboardController::class, 'supervisionsPerYear']);
-        Route::post('/create-user',              [AuthController::class, 'createUser']);
-        Route::get('/dashboard/stats',           [DashboardController::class, 'stats']);
-        Route::get('/dashboard/top-supervisors', [DashboardController::class, 'topSupervisors']);
-        Route::get('/dashboard/recent-interns',  [DashboardController::class, 'recentInterns']);
+        // Dashboard
+        Route::get('/dashboard/stats',                [DashboardController::class, 'stats']);
+        Route::get('/dashboard/top-supervisors',      [DashboardController::class, 'topSupervisors']);
+        Route::get('/dashboard/recent-interns',       [DashboardController::class, 'recentInterns']);
+        Route::get('/dashboard/supervisions-per-year',[DashboardController::class, 'supervisionsPerYear']);
+
+        // Users
+        Route::get('/admin/users',         [UserController::class, 'index']);
+        Route::get('/admin/users/{id}',    [UserController::class, 'show']);
+        Route::put('/admin/users/{id}',    [UserController::class, 'update']);
+        Route::delete('/admin/users/{id}', [UserController::class, 'destroy']);
+
+        // Auth
+        Route::post('/create-user', [AuthController::class, 'createUser']);
     });
 });
