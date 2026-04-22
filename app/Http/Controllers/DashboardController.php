@@ -13,7 +13,6 @@ class DashboardController extends Controller
         $thisYear = now()->year;
         $lastYear = $thisYear - 1;
 
-        // --- 3 stat cards ---
         $current = ProjectSupervision::where('status', 'in_progress')->count()
                  + ResearchSupervision::where('status', 'in_progress')->count();
 
@@ -29,22 +28,22 @@ class DashboardController extends Controller
         $vsLastYear = $lastYearCount > 0
             ? round((($thisYearCount - $lastYearCount) / $lastYearCount) * 100)
             : 0;
-             
-$completed = ProjectSupervision::where('status', 'completed')->count()
-           + ResearchSupervision::where('status', 'completed')->count();
 
-$defenseRate = $total > 0 ? round(($completed / $total) * 100) : 0;
+        $completed = ProjectSupervision::where('status', 'completed')->count()
+                   + ResearchSupervision::where('status', 'completed')->count();
 
-        // --- bar chart: by type ---
-      $byType = [
-    'PFE'      => ProjectSupervision::where('type', 'pfe')->count(),
-    'Doctorat' => ProjectSupervision::where('type', 'doctorat')->count(),
-    'Master'   => ProjectSupervision::where('type', 'master')->count(),
-    'Research' => ResearchSupervision::count(),
-    'SPE'      => ProjectSupervision::where('type', 'spe')->count(),
-];
+        $defenseRate = $total > 0 ? round(($completed / $total) * 100) : 0;
 
-        // --- line chart: by month ---
+        // bar chart: array format for frontend
+        $byType = [
+            ['name' => 'PFE',      'value' => ProjectSupervision::where('type', 'pfe')->count()],
+            ['name' => 'Doctorat', 'value' => ProjectSupervision::where('type', 'doctorat')->count()],
+            ['name' => 'Master',   'value' => ProjectSupervision::where('type', 'master')->count()],
+            ['name' => 'Research', 'value' => ResearchSupervision::count()],
+            ['name' => 'SPE',      'value' => ProjectSupervision::where('type', 'spe')->count()],
+        ];
+
+        // line chart: by month
         $byMonth = [];
         for ($m = 1; $m <= 12; $m++) {
             $byMonth[] = [
@@ -55,36 +54,36 @@ $defenseRate = $total > 0 ? round(($completed / $total) * 100) : 0;
         }
 
         return response()->json([
-            'current_supervisions' => $current,
-            'total_supervisions'   => $total,
-            'total_interns'        => $totalInterns,
-            'vs_last_year'         => $vsLastYear,
+            'current_supervisions'     => $current,
+            'total_supervisions'       => $total,
+            'total_interns'            => $totalInterns,
+            'vs_last_year'             => $vsLastYear,
             'supervisions_in_progress' => $current,
-            'defense_rate'              => $defenseRate,
-            'by_type'              => $byType,
-            'by_month'             => $byMonth,
+            'defense_rate'             => $defenseRate,
+            'by_type'                  => $byType,
+            'by_month'                 => $byMonth,
         ]);
     }
 
-   public function topSupervisors()
-{
-    $supervisors = Researcher::with('user')
-        ->withCount(['projectSupervisions', 'researchSupervisions'])
-        ->get()
-        ->map(function ($r) {
-            return [
-                'id'                 => $r->researcher_id,
-                'full_name'          => $r->full_name,
-                'username'           => optional($r->user)->username,
-                'supervisions_count' => $r->project_supervisions_count + $r->research_supervisions_count,
-            ];
-        })
-        ->sortByDesc('supervisions_count')
-        ->take(5)
-        ->values();
+    public function topSupervisors()
+    {
+        $supervisors = Researcher::with('user')
+            ->withCount(['projectSupervisions', 'researchSupervisions'])
+            ->get()
+            ->map(function ($r) {
+                return [
+                    'id'                 => $r->researcher_id,
+                    'full_name'          => $r->full_name,
+                    'username'           => optional($r->user)->username,
+                    'supervisions_count' => $r->project_supervisions_count + $r->research_supervisions_count,
+                ];
+            })
+            ->sortByDesc('supervisions_count')
+            ->take(5)
+            ->values();
 
-    return response()->json($supervisors);
-}
+        return response()->json($supervisors);
+    }
 
     public function recentInterns()
     {
@@ -103,25 +102,25 @@ $defenseRate = $total > 0 ? round(($completed / $total) * 100) : 0;
 
         return response()->json($interns);
     }
-public function supervisionsPerYear(Request $request)
-{
-    $type = $request->query('type', 'pfe');
-    $thisYear = now()->year;
 
-    $byMonth = [];
-    for ($m = 1; $m <= 12; $m++) {
-        if ($type === 'research') {
-            $count = ResearchSupervision::whereYear('start_date', $thisYear)
-                        ->whereMonth('start_date', $m)->count();
-        } else {
-            $count = ProjectSupervision::where('type', $type)
-                        ->whereYear('start_date', $thisYear)
-                        ->whereMonth('start_date', $m)->count();
+    public function supervisionsPerYear(Request $request)
+    {
+        $type = $request->query('type', 'pfe');
+        $thisYear = now()->year;
+
+        $byMonth = [];
+        for ($m = 1; $m <= 12; $m++) {
+            if ($type === 'research') {
+                $count = ResearchSupervision::whereYear('start_date', $thisYear)
+                            ->whereMonth('start_date', $m)->count();
+            } else {
+                $count = ProjectSupervision::where('type', $type)
+                            ->whereYear('start_date', $thisYear)
+                            ->whereMonth('start_date', $m)->count();
+            }
+            $byMonth[] = ['month' => $m, 'count' => $count];
         }
 
-        $byMonth[] = ['month' => $m, 'count' => $count];
+        return response()->json($byMonth);
     }
-
-    return response()->json($byMonth);
-}
 }
