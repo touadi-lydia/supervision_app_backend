@@ -66,42 +66,49 @@ class DashboardController extends Controller
     }
 
     public function topSupervisors()
-    {
-        $supervisors = Researcher::with('user')
-            ->withCount(['projectSupervisions', 'researchSupervisions'])
-            ->get()
-            ->map(function ($r) {
-                return [
-                    'id'                 => $r->researcher_id,
-                    'full_name'          => $r->full_name,
-                    'username'           => optional($r->user)->username,
-                    'supervisions_count' => $r->project_supervisions_count + $r->research_supervisions_count,
-                ];
-            })
-            ->sortByDesc('supervisions_count')
-            ->take(5)
-            ->values();
+{
+    $supervisors = Researcher::with('user')
+        ->withCount(['projectSupervisions', 'researchSupervisions'])
+        ->get()
+        ->map(function ($r) {
+            // Generate username from email if no user linked
+            $username = optional($r->user)->username 
+                ?? explode('@', $r->email)[0];
+            
+            $count = $r->project_supervisions_count + $r->research_supervisions_count;
+            
+            return [
+                'id'                 => $r->researcher_id,
+                'full_name'          => $r->full_name,
+                'username'           => '@' . $username,
+                'supervisions_count' => $count,
+            ];
+        })
+        ->sortByDesc('supervisions_count')
+        ->take(5)
+        ->values();
 
-        return response()->json($supervisors);
-    }
+    return response()->json($supervisors);
+}
 
     public function recentInterns()
-    {
-        $interns = Student::with('supervisions')
-            ->latest()
-            ->take(5)
-            ->get()
-            ->map(function ($s) {
-                return [
-                    'id'        => $s->id,
-                    'full_name' => $s->first_name . ' ' . $s->last_name,
-                    'username'  => $s->email,
-                    'type'      => optional($s->supervisions->first())->type,
-                ];
-            });
+{
+    $interns = Student::with('supervisions')
+        ->latest()
+        ->take(5)
+        ->get()
+        ->map(function ($s) {
+            $supervision = $s->supervisions->first();
+            return [
+                'id'        => $s->id,
+                'full_name' => $s->first_name . ' ' . $s->last_name,
+                'username'  => '@' . explode('@', $s->email)[0],
+                'type'      => optional($supervision)->type ?? 'pfe',
+            ];
+        });
 
-        return response()->json($interns);
-    }
+    return response()->json($interns);
+}
 
     public function supervisionsPerYear(Request $request)
     {
