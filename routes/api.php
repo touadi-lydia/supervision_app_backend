@@ -3,6 +3,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\ResearcherDashboardController;
 
 // Public routes
 Route::post('/login',           [AuthController::class, 'login']);
@@ -20,21 +21,27 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout-all',      [AuthController::class, 'logoutAll']);
     Route::delete('/account',       [AuthController::class, 'deleteAccount']);
 
-    // Admin only
-    Route::middleware('admin')->group(function () {
-        // Dashboard
+// Researcher
+Route::middleware('researcher')->group(function () {
+    Route::get('/researcher/stats',                [ResearcherDashboardController::class, 'stats']);
+    Route::get('/researcher/supervisions',         [ResearcherDashboardController::class, 'supervisions']);
+    Route::get('/researcher/supervisions-per-year',[ResearcherDashboardController::class, 'supervisionsPerYear']);
+});
+
+    // Admin + Labo Director (dashboard only)
+    Route::middleware('labo_director')->group(function () {
         Route::get('/dashboard/stats',                [DashboardController::class, 'stats']);
         Route::get('/dashboard/top-supervisors',      [DashboardController::class, 'topSupervisors']);
         Route::get('/dashboard/recent-interns',       [DashboardController::class, 'recentInterns']);
         Route::get('/dashboard/supervisions-per-year',[DashboardController::class, 'supervisionsPerYear']);
+    });
 
-        // Users
+    // Admin only
+    Route::middleware('admin')->group(function () {
         Route::get('/admin/users',         [UserController::class, 'index']);
         Route::get('/admin/users/{id}',    [UserController::class, 'show']);
         Route::put('/admin/users/{id}',    [UserController::class, 'update']);
         Route::delete('/admin/users/{id}', [UserController::class, 'destroy']);
-
-        // Auth
-        Route::post('/create-user', [AuthController::class, 'createUser']);
+        Route::post('/create-user',        [AuthController::class, 'createUser']);
     });
 });

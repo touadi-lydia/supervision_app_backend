@@ -13,8 +13,10 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
-            'admin' => \App\Http\Middleware\AdminMiddleware::class,
-        ]);
+    'admin'         => \App\Http\Middleware\AdminMiddleware::class,
+    'labo_director' => \App\Http\Middleware\LaboDirectorMiddleware::class,
+    'researcher'    => \App\Http\Middleware\ResearcherMiddleware::class,
+]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //
