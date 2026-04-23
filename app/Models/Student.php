@@ -26,4 +26,13 @@ class Student extends Model
         'academic_year',
         'status'
     ];
+
+    public function student1()
+    {
+        return $this->hasMany(ProjectSupervision::class, 'student1_id', 'id');
+    }
+    public function student2()
+    {
+        return $this->hasMany(ProjectSupervision::class, 'student2_id', 'id');
+    }
 }

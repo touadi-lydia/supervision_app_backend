@@ -1,0 +1,39 @@
+<?php
+
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\ResearchSupervisionController;
+use App\Http\Controllers\ResearcherController;
+use App\Http\Controllers\ProjectSupervisionController;
+use App\Http\Controllers\StudentController;
+
+Route::get('/user', function (Request $request) {
+    return $request->user();
+})->middleware('auth:sanctum');
+
+
+Route::get('/users',[ResearcherController::class,'index']);
+Route::get('/users/{id}',[ResearcherController::class,'show']);
+// thse last two need to be updated
+Route::put('/users/{id}',[SupervisionController::class,'update']); // these last two apis must be updated 
+Route::post('/users',[SupervisionController::class, 'store']);  //update this raho yban mkhalet 
+
+//? important thing in the order of writing apis we write all the apis that have an elemnt after / before the one having /{id} bcs it will be considered as an id 
+Route::get('/projectsupervisions',[ProjectSupervisionController::class,'index']);
+Route::get('/projectsupervisions/filter-options', [ProjectSupervisionController::class, 'filterOptions']); // returns the list of students and supervisors
+Route::get('/projectsupervisions/getresearchers',[ProjectSupervisionController::class,'sendResearchers']);
+Route::get('/projectsupervisions/getstudents',[ProjectSupervisionController::class,'sendStudents']);
+Route::get('/projectsupervisions/{id}',[ProjectSupervisionController::class,'show']);
+Route::put('/projectsupervisions/{id}',[ProjectSupervisionController::class,'update']);
+Route::post('/projectsupervisions',[ProjectSupervisionController::class, 'store']); 
+
+Route::get('/researchsupervisions',[ResearchSupervisionController::class,'index']);
+Route::get('/researchsupervisions/filter-options', [ResearchSupervisionController::class, 'filterOptions']); // returns the list of researchers and supervisors
+Route::get('/researchsupervisions/getresearchers-phd', [ResearchSupervisionController::class, 'sendResearchersAndPhdStudents']); // returns the list of researchers and supervisors
+Route::get('/researchsupervisions/{id}',[ResearchSupervisionController::class,'show']); 
+Route::put('/researchsupervisions/{id}',[ResearchSupervisionController::class,'update']);
+Route::post('/researchsupervisions',[ResearchSupervisionController::class, 'store']);
+
+Route::get('/students',[StudentController::class,'index']);
+Route::put('/students/{id}',[StudentController::class,'update'])->where('id', '.*'); // allows slashes in the id
+Route::post('/students',[StudentController::class, 'store']);

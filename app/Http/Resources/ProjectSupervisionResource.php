@@ -14,6 +14,19 @@ class ProjectSupervisionResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        return parent::toArray($request);
+         return [
+            'id'=>$this->id,
+            'theme'=>$this->theme,
+            'type'=>$this->type,
+                'supervisor1' => $this->supervisor1->full_name,
+                'supervisor2' => $this->supervisor2?->full_name,
+                'student1' => $this->student1?->first_name . ' ' . $this->student1?->last_name,
+                'student2' => $this->student2?->first_name . ' ' . $this->student2?->last_name ,
+            'status'=>$this->status,
+            'start_date'=>$this->start_date?->format('Y-m-d'),
+            'prevented_date'=>$this->planned_end_date?->format('Y-m-d'),
+            'real_end_date'=>$this->real_end_date?->format('Y-m-d'),
+
+        ];
     }
 }

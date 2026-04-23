@@ -39,4 +39,13 @@ class Researcher extends Model
     {
         return $this->belongsTo(User::class);
     }
+    public function supervisedProjects1()
+    {
+        return $this->hasMany(ProjectSupervision::class, 'supervisor1_id', 'researcher_id');
+    }
+
+    public function supervisedProjects2()
+    {
+        return $this->hasMany(ProjectSupervision::class, 'supervisor2_id', 'researcher_id');
+    }
 }

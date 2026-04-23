@@ -23,7 +23,7 @@ class ResearchSupervision extends Model
         'summary',
         'key_words',
         'start_date',
-        'date',
+        'planned_end_date',
         'prevented_date',
         'real_end_date',
         'status'
@@ -35,4 +35,24 @@ class ResearchSupervision extends Model
                     ->withPivot('role')
                     ->withTimestamps();
     }
+    public function supervisor1()
+    {
+        return $this->belongsTo(Researcher::class, 'supervisor1_id', 'researcher_id');
+    }
+
+    // Supervisor 2 (nullable)
+    public function supervisor2()
+    {
+        return $this->belongsTo(Researcher::class, 'supervisor2_id', 'researcher_id');
+    }
+    public function researcher1()
+    {
+        return $this->belongsTo(Researcher::class, 'researcher1_id', 'researcher_id');
+    }
+    protected $casts = [
+    'start_date'     => 'date',
+    'prevented_date' => 'date',
+    'planned_end_date' => 'date',
+    'real_end_date'  => 'date',
+    ];
 }
