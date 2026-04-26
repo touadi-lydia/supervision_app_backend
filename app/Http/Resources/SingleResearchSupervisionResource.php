@@ -22,7 +22,7 @@ class SingleResearchSupervisionResource extends JsonResource
             'researcher1_email' => $this->researcher1?->email,
             'theme'=>$this->theme,
             'title'=>$this->title,
-            'keywords'=>$this->key_words,
+            'key_words'=>$this->key_words,
             'summary'=>$this->summary,
             'status'=>$this->status,
             'start_date'=>$this->start_date?->format('Y-m-d'),

@@ -17,23 +17,26 @@ class SingleResearcherResource extends JsonResource
         return [
             'id'=>$this->id,
             'researcher_id' => $this->researcher?->researcher_id,
-            'full name'=>$this->full_name,
-            'email'=>$this->email,
-            'phone number'=>$this->phone,
-            'diploma' => $this->researcher?->diploma,
-            'quality' => $this->researcher?->quality, 
+            'role'=>$this->role, 
+            'first_name'=>$this->first_name, 
+            'last_name'=>$this->last_name, 
+            'full_name'=>$this->researcher?->full_name,
+            'email'=>$this->email, 
+            'phone'=>$this->phone,
+            'active'=>$this->is_active, 
+            'degree' => $this->researcher?->degree,
             'original_institution' => $this->researcher?->original_institution, 
             'researcher_status' => $this->researcher?->researcher_status, 
             'hindex' => $this->researcher?->hindex, 
             'team' => $this->researcher?->team, 
-            'dblp_url' => $this->researcher?->dblp_url, 
-            'google_scholar_url' => $this->researcher?->google_scholar_url, 
-            'researchgate_url' => $this->researcher?->researchgate_url, 
-            'personal_website_url' => $this->researcher?->personal_website_url, 
-            'active'=>$this->is_active,
-            // add other researcher fields 
-            'date of creation'=>$this->created_at->format('Y-m-d H:i'),
-            'date of last modification'=>$this->updated_at->format('Y-m-d H:i'),
+            'url_dblp' => $this->researcher?->dblp_url, 
+            'url_google_scholar' => $this->researcher?->google_scholar_url, 
+            'url_researchgate' => $this->researcher?->researchgate_url, 
+            'url_personal' => $this->researcher?->personal_website_url, 
+            // add other researcher fields like his researches 
+            'date_creation'=>$this->created_at->format('Y-m-d'),
+            'date_last_modification'=>$this->updated_at->format('Y-m-d'),
         ];  
     }
 }
+

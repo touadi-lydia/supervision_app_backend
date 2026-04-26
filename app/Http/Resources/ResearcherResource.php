@@ -17,12 +17,12 @@ class ResearcherResource extends JsonResource
         return [
             'id'=>$this->id,
             'researcher_id' => $this->researcher?->researcher_id,
-            'full name'=>$this->full_name,
+            'role'=>$this->role, 
+            'full_name'=>$this->last_name.' '.$this->first_name,
             'email'=>$this->email,
-            'phone number'=>$this->phone,
+            'phone'=>$this->phone,
             'active'=>$this->is_active,
-            'date of creation'=>$this->created_at->format('Y-m-d H:i'),
-            'date of last modification'=>$this->updated_at->format('Y-m-d H:i'),
+            'date_creation'=>$this->created_at->format('Y-m-d'),
         ];
     }
 }

@@ -22,5 +22,9 @@ class ResearchResearcher extends Model
     {
         return $this->belongsTo(Researcher::class, 'researcher_id', 'researcher_id');
     }
+    public function research()
+    {
+        return $this->belongsTo(PreviousResearch::class, 'research_id', 'id');
+    }
 
 }

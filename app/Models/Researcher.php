@@ -21,18 +21,17 @@ class Researcher extends Model
         'full_name',
         'email',
         'phone',
-        'diploma',
+        'degree',
         'original_institution',
         'quality',
         'research_grade',
         'researcher_status',
         'hindex',
         'team',
-        'dblp_url',
-        'google_scholar_url',
-        'researchgate_url',
-        'personal_website_url',
-        'user_id'
+        'url_dblp',
+        'url_google_scholar',
+        'url_researchgate',
+        'url_personal',
     ];
 
     public function user()
@@ -47,5 +46,9 @@ class Researcher extends Model
     public function supervisedProjects2()
     {
         return $this->hasMany(ProjectSupervision::class, 'supervisor2_id', 'researcher_id');
+    }
+    public function previousResearches()
+    {
+        return $this->hasMany(ResearchResearcher::class, 'researcher_id', 'researcher_id');
     }
 }

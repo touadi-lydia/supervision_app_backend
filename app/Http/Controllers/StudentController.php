@@ -21,6 +21,9 @@ class StudentController extends Controller
     $query->when($request->level, fn($q) =>
         $q->where('level', 'like', "%{$request->level}") 
     );
+   $query->when($request->status, fn($q) =>
+    $q->where('status', $request->status)
+);
 
     $query->when($request->academic_year, fn($q) =>
         $q->where('academic_year', 'like', "%{$request->academic_year}")
@@ -29,13 +32,12 @@ class StudentController extends Controller
     $query->when($request->institution, fn($q) =>
         $q->where('institution', 'like', "%{$request->institution}%")
     ); 
-     //! status de merde mahabtch temchi 
 
     $studentIds = $request->get('student_ids', []);
 
     if (!empty($studentIds)) {
         $query->whereIn('id', $studentIds);
-    } // it works well ?student_ids[]=ESI-2018-598&student_ids[]=ESI-2019-200&student_ids[]=ESI-2019-645 and well b l'id ta3 l'esi 
+    } // it works well ?student_ids[]=49/55177&student_ids[]=02/06995
 
     $students = $query->latest()->paginate(10);
 

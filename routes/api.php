@@ -13,10 +13,12 @@ Route::get('/user', function (Request $request) {
 
 
 Route::get('/users',[ResearcherController::class,'index']);
+Route::get('/users/filter-options',[ResearcherController::class,'filterOptions']);
+Route::get('/users/getresearchers',[ResearcherController::class,'sendResearchers']);
+
 Route::get('/users/{id}',[ResearcherController::class,'show']);
-// thse last two need to be updated
-Route::put('/users/{id}',[SupervisionController::class,'update']); // these last two apis must be updated 
-Route::post('/users',[SupervisionController::class, 'store']);  //update this raho yban mkhalet 
+Route::put('/users/{id}',[ResearcherController::class,'update']); 
+Route::post('/users',[ResearcherController::class, 'store']);  
 
 //? important thing in the order of writing apis we write all the apis that have an elemnt after / before the one having /{id} bcs it will be considered as an id 
 Route::get('/projectsupervisions',[ProjectSupervisionController::class,'index']);

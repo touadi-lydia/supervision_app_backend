@@ -33,7 +33,7 @@ class SingleProjectSupervisionResource extends JsonResource
             'theme'=>$this->theme,
             'title'=>$this->title,
             'type'=>$this->type,
-            'keywords'=>$this->key_words,
+            'key_words'=>$this->key_words,
             'summary'=>$this->summary,
             'status'=>$this->status,
             'start_date'=>$this->start_date?->format('Y-m-d'),

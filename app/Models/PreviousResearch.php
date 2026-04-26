@@ -20,4 +20,5 @@ class PreviousResearch extends Model
         'theme',
         'resume'
     ];
+    
 }
