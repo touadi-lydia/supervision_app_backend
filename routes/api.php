@@ -11,6 +11,11 @@ Route::post('/verify-forgot-password', [AuthController::class, 'verifyForgotPass
 Route::post('/verify-2fa',      [AuthController::class, 'verifyTwoFactor']);
 Route::post('/resend-2fa',      [AuthController::class, 'resendTwoFactor']);
 
+
+//Google login 
+Route::get('/auth/google',          [AuthController::class, 'redirectToGoogle']);
+Route::get('/auth/google/callback', [AuthController::class, 'handleGoogleCallback']);
+
 // Protected routes
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/me',               [AuthController::class, 'me']);
