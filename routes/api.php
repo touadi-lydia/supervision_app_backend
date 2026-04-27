@@ -6,10 +6,15 @@ use App\Http\Controllers\ResearchSupervisionController;
 use App\Http\Controllers\ResearcherController;
 use App\Http\Controllers\ProjectSupervisionController;
 use App\Http\Controllers\StudentController;
+use App\Http\Controllers\LandingPageController;
 
 Route::get('/user', function (Request $request) {
     return $request->user();
 })->middleware('auth:sanctum');
+
+Route::get('/landing-page/supervisions',[LandingPageController::class,'send_supervisions']);
+Route::get('/landing-page/researchers',[LandingPageController::class,'send_supervisors']);
+Route::get('/landing-page/numbers',[LandingPageController::class,'send_numbers']);
 
 
 Route::get('/users',[ResearcherController::class,'index']);

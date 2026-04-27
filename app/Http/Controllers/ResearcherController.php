@@ -52,8 +52,12 @@ class ResearcherController extends Controller
     }
 
     public function show($id){
-     $query = User::query()->findOrFail($id); 
-     return new SingleResearcherResource($query); 
+     
+    $user = User::with([
+        'researcher.previousResearches'
+    ])->findOrFail($id);
+
+     return new SingleResearcherResource($user); 
     }
 
     //! add a new researcher 

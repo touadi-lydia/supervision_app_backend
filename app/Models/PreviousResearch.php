@@ -16,7 +16,7 @@ class PreviousResearch extends Model
     protected $fillable = [
         'start_date',
         'end_date',
-        'title',
+        'titre',
         'theme',
         'resume'
     ];

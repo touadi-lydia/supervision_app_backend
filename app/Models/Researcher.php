@@ -25,13 +25,14 @@ class Researcher extends Model
         'original_institution',
         'quality',
         'research_grade',
-        'researcher_status',
+        'status',
         'hindex',
         'team',
         'url_dblp',
         'url_google_scholar',
         'url_researchgate',
         'url_personal',
+        'role',
     ];
 
     public function user()
@@ -47,8 +48,13 @@ class Researcher extends Model
     {
         return $this->hasMany(ProjectSupervision::class, 'supervisor2_id', 'researcher_id');
     }
-    public function previousResearches()
-    {
-        return $this->hasMany(ResearchResearcher::class, 'researcher_id', 'researcher_id');
-    }
+
+    public function previousResearches(){
+    return $this->belongsToMany(
+        PreviousResearch::class,  //99114
+        'research_researcher',
+        'researcher_id',
+        'research_id'
+    )->withPivot('role')->withTimestamps();
+}
 }

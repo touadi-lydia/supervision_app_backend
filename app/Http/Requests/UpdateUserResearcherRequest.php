@@ -19,10 +19,7 @@ class UpdateUserResearcherRequest extends FormRequest
             // User fields
             'first_name' => 'required|string|max:50',
             'last_name'  => 'required|string|max:50',
-            'email'      => [
-               'required',
-                'email',Rule::unique('users', 'email')->ignore($id),
-            ],
+            'email'      => ['required','email',Rule::unique('users', 'email')->ignore($id),],
         
             'role'       => 'required|in:supervisor,labo_director,labo_assistant,admin',
             'phone'      => 'nullable|string|max:20',
