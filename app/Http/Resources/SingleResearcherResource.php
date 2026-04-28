@@ -19,6 +19,8 @@ class SingleResearcherResource extends JsonResource
             'researcher_id' => $this->researcher?->researcher_id,
             'role'=>$this->role, 
             'full_name'=>$this->last_name .' '.$this->first_name, 
+            'last_name'=>$this->last_name , 
+            'first_name'=>$this->first_name , 
             'email'=>$this->email, 
             'phone'=>$this->phone,
             'active'=>$this->is_active, 
@@ -28,10 +30,10 @@ class SingleResearcherResource extends JsonResource
             'researcher_grade' => $this->researcher?->research_grade, 
             'hindex' => $this->researcher?->hindex, 
             'team' => $this->researcher?->team, 
-            'url_dblp' => $this->researcher?->dblp_url, 
-            'url_google_scholar' => $this->researcher?->google_scholar_url, 
-            'url_researchgate' => $this->researcher?->researchgate_url, 
-            'url_personal' => $this->researcher?->personal_website_url, 
+            'url_dblp' => $this->researcher?->url_dblp, 
+            'url_google_scholar' => $this->researcher?->url_google_scholar,  
+            'url_researchgate' => $this->researcher?->url_researchgate,  
+            'url_personal' => $this->researcher?->url_personal,  
             // include researches
             'previous_researches' => $this->researcher?->previousResearches->map(fn($research) => [
                 'id'          => $research->id,

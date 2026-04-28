@@ -32,6 +32,7 @@ class ChangeKeywordsColumn extends Seeder
             'codesign', 'hardware', 'embedded systems',
             'healthcare', 'medical imaging', 'bioinformatics',
         ];
+        
         ProjectSupervision::all()->each(function($supervision) use ($faker, $keywordPool) {
 
             // pick between 3 and 6 random keywords

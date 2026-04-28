@@ -26,6 +26,8 @@ class User extends Authenticatable
         'reinitialized_password',
         'password_changed_at',
     ];
+       
+    protected $casts = [ 'is_active' => 'boolean',];
 
     protected $hidden = [
         'password',

@@ -15,25 +15,18 @@ class StudentController extends Controller
     $query = Student::query();
     // Filters
     $query->when($request->speciality, fn($q) =>
-        $q->where('speciality', 'like', "%{$request->speciality}%")
+        $q->whereIn('speciality', (array) $request->speciality)
     );
 
     $query->when($request->level, fn($q) =>
-        $q->where('level', 'like', "%{$request->level}") 
+        $q->whereIn('level', (array) $request->level) 
     );
-   $query->when($request->status, fn($q) =>
+
+    $query->when($request->status, fn($q) =>
     $q->where('status', $request->status)
-);
-
-    $query->when($request->academic_year, fn($q) =>
-        $q->where('academic_year', 'like', "%{$request->academic_year}")
     );
 
-    $query->when($request->institution, fn($q) =>
-        $q->where('institution', 'like', "%{$request->institution}%")
-    ); 
-
-    $studentIds = $request->get('student_ids', []);
+    $studentIds = $request->get('ids', []);
 
     if (!empty($studentIds)) {
         $query->whereIn('id', $studentIds);
@@ -47,6 +40,19 @@ class StudentController extends Controller
         'last_page' => $students->lastPage(),
     ]);
 }
+
+public function sendStudents(){
+         $supervisors = Student::get(['id', 'first_name', 'last_name'])
+        ->map(fn($u) => [
+            'id' => $u->id,
+            'full_name' => $u->last_name . ' ' . $u->first_name ,
+        ]);
+        return response()->json([
+        'success' => true,
+        'data' => $supervisors,
+    ]);
+    }
+
 
 public function store(StoreStudentRequest $request)
     { 

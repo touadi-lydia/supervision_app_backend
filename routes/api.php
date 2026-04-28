@@ -18,9 +18,8 @@ Route::get('/landing-page/numbers',[LandingPageController::class,'send_numbers']
 
 
 Route::get('/users',[ResearcherController::class,'index']);
-Route::get('/users/filter-options',[ResearcherController::class,'filterOptions']);
+Route::get('/users/filter-options', [ResearchSupervisionController::class, 'filterOptions']); // returns the list of researchers and supervisors
 Route::get('/users/getresearchers',[ResearcherController::class,'sendResearchers']);
-
 Route::get('/users/{id}',[ResearcherController::class,'show']);
 Route::put('/users/{id}',[ResearcherController::class,'update']); 
 Route::post('/users',[ResearcherController::class, 'store']);  
@@ -42,5 +41,6 @@ Route::put('/researchsupervisions/{id}',[ResearchSupervisionController::class,'u
 Route::post('/researchsupervisions',[ResearchSupervisionController::class, 'store']);
 
 Route::get('/students',[StudentController::class,'index']);
+Route::get('/students/getstudents',[StudentController::class,'sendStudents']);
 Route::put('/students/{id}',[StudentController::class,'update'])->where('id', '.*'); // allows slashes in the id
 Route::post('/students',[StudentController::class, 'store']);

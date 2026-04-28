@@ -20,15 +20,15 @@ class UpdateUserResearcherRequest extends FormRequest
             'first_name' => 'required|string|max:50',
             'last_name'  => 'required|string|max:50',
             'email'      => ['required','email',Rule::unique('users', 'email')->ignore($id),],
-        
             'role'       => 'required|in:supervisor,labo_director,labo_assistant,admin',
-            'phone'      => 'nullable|string|max:20',
-            'is_active'  => 'nullable|boolean',
+            'phone'      => 'required|string|max:20',
+            'is_active'  => 'required|boolean',
 
             // Researcher fields
             'degree'              => 'nullable|string',
-            'research_grade'       => 'nullable|in:research_associate,research_officer,research_director',
-            'original_institution' => 'nullable|string|max:50',
+            'research_grade'       => 'required|in:research_associate,research_officer,research_director',
+            'researcher_status'    => 'required|in:teacher_researcher,researcher,phd_student',
+            'original_institution' => 'required|string|max:50',
             'hindex'               => 'nullable|integer',
             'team'                 => 'nullable|string',
             'url_dblp'             => 'nullable|url',
@@ -44,6 +44,12 @@ class UpdateUserResearcherRequest extends FormRequest
             'first_name.required' => 'The first name field is required.',
             'last_name.required'    => 'The last name field is required.',
             'email.required'    => 'The email field is required.',
+            'phone.required'    => 'The phone number field is required.',
+            'research_grade.required'    => 'The research_grade field is required.',
+            'researcher_status.required'    => 'The researcher_status field is required.',
+            'role.required'    => 'The role field is required.',
+            'is_active.required'    => 'The active field is required.',
+            'original_institution.required'    => 'The institution field is required.',
             'email.unique' => 'This email is already taken.',
         ];
     }

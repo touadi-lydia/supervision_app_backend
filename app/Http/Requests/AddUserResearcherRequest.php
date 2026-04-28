@@ -21,18 +21,20 @@ class AddUserResearcherRequest extends FormRequest
             'email'      => 'required|email|unique:users,email',
             'researcher_id'=> 'required|string|unique:researchers,researcher_id',
             'role'       => 'required|in:supervisor,labo_director,labo_assistant,admin',
-            'phone'      => 'nullable|string|max:20',
-            'is_active'  => 'nullable|boolean',
+            'phone'      => 'required|string|max:20',
+            'is_active'  => 'required|boolean',
             // Researcher fields
             'degree'              => 'nullable|string',
-            'research_grade'       => 'nullable|in:research_associate,research_officer,research_director',
-            'original_institution' => 'nullable|string|max:50',
+            'research_grade'       => 'required|in:research_associate,research_officer,research_director',
+            'researcher_status'    => 'required|in:teacher_researcher,researcher,phd_student',
+            'original_institution' => 'required|string|max:50',
             'hindex'               => 'nullable|integer',
             'team'                 => 'nullable|string',
             'url_dblp'             => 'nullable|url',
             'url_google_scholar'   => 'nullable|url',
             'url_researchgate'     => 'nullable|url',
             'url_personal' => 'nullable|url',
+
         ];
     }
 
@@ -43,6 +45,12 @@ class AddUserResearcherRequest extends FormRequest
             'last_name.required'    => 'The last name field is required.',
             'email.required'    => 'The email field is required.',
             'email.unique' => 'This email is already taken.',
+            'phone.required'    => 'The phone number field is required.',
+            'research_grade.required'    => 'The research_grade field is required.',
+            'researcher_status.required'    => 'The researcher_status field is required.',
+            'role.required'    => 'The role field is required.',
+            'original_institution.required'    => 'The institution field is required.',
+        
         ];
     }
 

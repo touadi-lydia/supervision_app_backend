@@ -14,6 +14,7 @@ class StudentResource extends JsonResource
             'id'=>$this->id,
             'first_name'=>$this->first_name ,
             'last_name'=>$this->last_name ,
+            'ful_name'=>$this->last_name . ' ' .$this->first_name,
             'email'=>$this->email ,
             'institution' =>$this->institution, 
             'level' => $this->level, 

@@ -86,8 +86,9 @@ class ResearcherController extends Controller
                 'phone' => $request->phone,
                 'degree' => $request->degree,
                 'research_grade'  => $request->research_grade,
+                'role'       => $request->researcher_status, //
                 'original_institution' => $request->original_institution,
-                'status'    => $request->is_active ? 'Active' : 'Inactive',
+                'status'    => $request->is_active ? 'active' : 'inactive',
                 'hindex'  => $request->hindex,
                 'team' => $request->team,
                 'url_dblp'             => $request->url_dblp,
@@ -95,6 +96,8 @@ class ResearcherController extends Controller
                 'url_researchgate'     => $request->url_researchgate,
                 'url_personal' => $request->url_personal,
             ]);
+
+            
 
             DB::commit();
 
@@ -120,34 +123,58 @@ class ResearcherController extends Controller
             $user = User::findOrFail($id);
 
             // Step 1 - update user table
-            $user->update(array_filter([
+            $userData = array_filter([
                 'first_name' => $request->first_name,
                 'last_name'  => $request->last_name,
                 'email'      => $request->email,
                 'phone'      => $request->phone,
-                'is_active'  => $request->is_active,
-            ]));
+                'role'       => $request->role,
+            ]);
+
+            // Step 2 - handle is_active separately
+            if ($request->has('is_active')) {
+                $userData['is_active'] = filter_var($request->is_active, FILTER_VALIDATE_BOOLEAN);
+            }
+
+            // Step 3 - update
+            $user->update($userData);
 
             // Step 2 - update researcher table
             if ($user->researcher) {
-                $user->researcher->update(array_filter([
-                    // sync common fields
-                    'full_name' => $user->first_name . ' ' . $user->last_name,
-                    'email'    => $request->email,
-                    'phone'    => $request->phone,
 
-                    // researcher specific fields
-                    'degree'              => $request->diploma,
-                    'research_grade'       => $request->research_grade,
-                    'original_institution' => $request->original_institution,
-                    'status'    => $request->is_active ? 'Active' : 'Inactive',
-                    'hindex'               => $request->hindex,
-                    'team'                 => $request->team,
-                    'url_dblp'             => $request->url_dblp,
-                    'url_google_scholar'   => $request->url_google_scholar,
-                    'url_researchgate'     => $request->url_researchgate,
-                    'url_personal' => $request->url_personal,
-                ]));
+                $researcherData = array_filter([
+                'full_name'            => $user->first_name . ' ' . $user->last_name,
+                'email'                => $request->email,
+                'phone'                => $request->phone,
+                'degree'               => $request->degree,
+                'research_grade'       => $request->research_grade,
+                'role'                 => $request->researcher_status,
+                'original_institution' => $request->original_institution,
+                'url_dblp'             => $request->url_dblp,
+                'url_google_scholar'   => $request->url_google_scholar,
+                'url_researchgate'     => $request->url_researchgate,
+                'url_personal'         => $request->url_personal,
+            ]);
+
+            // handle separately
+            if ($request->has('team')) {
+                $researcherData['team'] = $request->team;
+            }
+
+            if ($request->has('hindex')) {
+                $researcherData['hindex'] = $request->hindex;
+            }
+
+            if ($request->has('is_active')) {
+                $isActive = filter_var($request->is_active, FILTER_VALIDATE_BOOLEAN);
+                $researcherData['status'] = $isActive ? 'active' : 'inactive';
+            }
+
+            $user->researcher->update($researcherData);
+
+
+
+
             }
             
             DB::commit();
