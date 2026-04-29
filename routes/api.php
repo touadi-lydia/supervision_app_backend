@@ -14,6 +14,9 @@ Route::post('/verify-forgot-password', [AuthController::class, 'verifyForgotPass
 Route::post('/verify-2fa',      [AuthController::class, 'verifyTwoFactor']);
 Route::post('/resend-2fa',      [AuthController::class, 'resendTwoFactor']);
 
+//refresh token route
+Route::post('/auth/refresh', [AuthController::class, 'refresh']);
+
 
 //Google login 
 Route::get('/auth/google',          [AuthController::class, 'redirectToGoogle']);

@@ -2,9 +2,11 @@
 
 namespace App\Services;
 
+use App\Models\RefreshToken;
 use App\Models\User;
 use App\Notifications\TwoFactorCodeNotification;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str; 
 
 class AuthService
 {
@@ -43,10 +45,31 @@ class AuthService
     }
 
     private function generateToken(User $user): array
-    {
-        $token = $user->createToken('auth_token', ['*'])->plainTextToken;
-        return ['status' => true, 'code' => 200, 'access_token' => $token, 'user' => $user];
-    }
+{
+    // Access token via Sanctum (short-lived — 15 min via expiration or keep as-is)
+    $accessToken = $user->createToken('auth_token', ['*'])->plainTextToken;
+
+    // Refresh token — random, hashed before storing
+    $rawRefreshToken  = Str::random(80);
+    $hashedToken      = hash('sha256', $rawRefreshToken);
+
+    // Revoke any old refresh tokens for this user (single session)
+    RefreshToken::where('user_id', $user->id)->delete();
+
+    RefreshToken::create([
+        'user_id'    => $user->id,
+        'token_hash' => $hashedToken,
+        'expires_at' => now()->addDays(7),
+    ]);
+
+    return [
+        'status'        => true,
+        'code'          => 200,
+        'access_token'  => $accessToken,
+        'refresh_token' => $rawRefreshToken, // sent to client once
+        'user'          => $user,
+    ];
+}
 
     public function createUser(array $data): array
     {
@@ -63,4 +86,9 @@ class AuthService
 
         return ['status' => true, 'user' => $user];
     }
+
+    public function generateNewTokenPair(User $user): array
+{
+    return $this->generateToken($user);
+}
 }

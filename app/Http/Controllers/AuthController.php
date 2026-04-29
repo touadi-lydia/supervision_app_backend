@@ -78,16 +78,56 @@ class AuthController extends Controller
     }
 
     public function logout(Request $request)
-    {
-        $request->user()->currentAccessToken()->delete();
-        return response()->json(['message' => 'Logged out successfully'], 200);
+{
+    $user = $request->user();
+
+    // Revoke Sanctum access token
+    $user->currentAccessToken()->delete();
+
+    // Revoke refresh token
+    RefreshToken::where('user_id', $user->id)->delete();
+
+    return response()->json(['message' => 'Logged out successfully'], 200);
+}
+ 
+    public function refresh(Request $request)
+{
+    $request->validate([
+        'refresh_token' => 'required|string',
+    ]);
+
+    $hashed = hash('sha256', $request->refresh_token);
+    $stored = RefreshToken::where('token_hash', $hashed)->first();
+
+    // Not found → possible reuse attack
+    if (!$stored) {
+        return response()->json(['status' => false, 'message' => 'Invalid refresh token'], 401);
     }
 
-    public function logoutAll(Request $request)
-    {
-        $request->user()->tokens()->delete();
-        return response()->json(['message' => 'Logged out from all devices successfully'], 200);
+    // Expired
+    if ($stored->expires_at->isPast()) {
+        $stored->delete();
+        return response()->json(['status' => false, 'message' => 'Refresh token expired, please log in again'], 401);
     }
+
+    $user = $stored->user;
+
+    // Rotate: delete old, issue new pair
+    $stored->delete();
+    $user->tokens()->where('name', 'auth_token')->delete(); // revoke old access tokens
+
+    $result = $this->authService->generateNewTokenPair($user);
+
+    return response()->json($result, 200);
+}
+
+    public function logoutAll(Request $request)
+{
+    $user = $request->user();
+    $user->tokens()->delete();
+    RefreshToken::where('user_id', $user->id)->delete();
+    return response()->json(['message' => 'Logged out from all devices successfully'], 200);
+}
 
     public function forgotPassword(Request $request)
 {
@@ -171,32 +211,28 @@ class AuthController extends Controller
     }
 
     public function verifyTwoFactor(Request $request)
-    {
-        $request->validate([
-            'email' => 'required|email|exists:users,email',
-            'code'  => 'required|string',
-        ]);
+{
+    $request->validate([
+        'email' => 'required|email|exists:users,email',
+        'code'  => 'required|string',
+    ]);
 
-        $user = User::where('email', $request->email)->first();
+    $user = User::where('email', $request->email)->first();
 
-        if (!$user->two_factor_code || $request->code != $user->two_factor_code) {
-            return response()->json(['status' => false, 'message' => 'Invalid verification code'], 401);
-        }
-
-        if (now()->isAfter($user->two_factor_expires_at)) {
-            return response()->json(['status' => false, 'message' => 'Verification code has expired'], 401);
-        }
-
-        $user->resetTwoFactorCode();
-
-        $token = $user->createToken('auth_token', ['*'])->plainTextToken;
-
-        return response()->json([
-            'status'       => true,
-            'access_token' => $token,
-            'user'         => $user,
-        ], 200);
+    if (!$user->two_factor_code || $request->code != $user->two_factor_code) {
+        return response()->json(['status' => false, 'message' => 'Invalid verification code'], 401);
     }
+
+    if (now()->isAfter($user->two_factor_expires_at)) {
+        return response()->json(['status' => false, 'message' => 'Verification code has expired'], 401);
+    }
+
+    $user->resetTwoFactorCode();
+
+    // ↓ Only these two lines changed
+    $result = $this->authService->generateNewTokenPair($user);
+    return response()->json(['status' => true, ...$result], 200);
+}
 
     public function resendTwoFactor(Request $request)
     {
