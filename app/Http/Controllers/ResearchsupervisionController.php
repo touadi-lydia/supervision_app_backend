@@ -57,6 +57,41 @@ class ResearchsupervisionController extends Controller
 
    }
 
+   public function myIndex(Request $request) {
+
+    $researcherId = $request->user()->researcher->researcher_id;
+
+    $query = ResearchSupervision::with([
+        'supervisor1:researcher_id,full_name',
+        'supervisor2:researcher_id,full_name',
+    ])->where(function($q) use ($researcherId) {
+        $q->where('supervisor1_id', $researcherId)
+          ->orWhere('supervisor2_id', $researcherId);
+    });
+
+    // apply your existing filters
+    $query->when($request->status, fn($q) =>
+        $q->whereIn('status', (array) $request->status)
+    );
+    $query->when($request->type, fn($q) =>
+        $q->whereIn('type', (array) $request->type)
+    );
+    $query->when($request->has('search'), fn($q) =>
+        $q->where(function($inner) use ($request) {
+            $inner->where('title', 'like', "%{$request->search}%")
+                  ->orWhere('theme', 'like', "%{$request->search}%");
+        })
+    );
+
+    $supervisions = $query->latest()->paginate(10);
+
+    return response()->json([
+        'data' => ResearchSupervisionResource::collection($supervisions),
+        'current_page' => $supervisions->currentPage(),
+        'last_page' => $supervisions->lastPage(),
+    ]);
+    }
+
     public function filterOptions() { 
     // Supervisors and researchers that exist in supervisions
         $researchers = Researcher::whereIn('researcher_id', function($query) {
@@ -80,10 +115,14 @@ class ResearchsupervisionController extends Controller
                          ->whereNotNull('supervisor2_id')
                   );
         })
-        ->get(['researcher_id', 'full_name'])
+        ->with('user:id,role,email')
+        ->get(['researcher_id', 'email','user_id','full_name'])
         ->map(fn($r) => [
-            'id'        => $r->researcher_id,
+           'id'        => $r->researcher_id,
+            'user_id'   => $r->user_id,
             'full_name' => $r->full_name,
+            'email'     => $r->email,
+            'role'      => $r->user?->role,
         ]);
        $themes = ResearchSupervision::distinct()->whereNotNull('theme')->pluck('theme');
 
@@ -171,6 +210,74 @@ class ResearchsupervisionController extends Controller
     }
     
     }
+
+    //? the resesrchers functions 
+    public function mystore(StoreResearchSupervisionRequest $request)
+    { 
+    try {
+        $researcherid = $reequest->user()->researcher->researcher_id;
+        if ( $request_supervisor1_id1!==$researcherid && $request_supervisor1_id1!==$researcherid )
+            {
+                return response()->json([
+                'status'  => 'error',
+                'message' => 'You can only create supervisions where you are a supervisor or co-supervisor.',
+             ], 403);
+            } 
+
+        $supervision = ResearchSupervision::create($request->validated());
+
+        return response()->json([
+            'status'  => 'success',
+            'message' => 'Supervision created successfully.',
+            'data'    => new SingleResearchSupervisionResource($supervision),
+        ], 201);
+
+    } catch (\Exception $e) {
+        return response()->json([
+            'status'  => 'error',
+            'message' => 'Something went wrong.',
+            'errors'  => $e->getMessage(),
+        ], 500);
+    }
+
+    }
+    
+    public function myupdate(StoreResearchSupervisionRequest $request,$id)
+    { 
+    try {
+        $supervision = ResearchSupervision::findOrFail($id);
+
+        $researcherid = $reequest->user()->researcher->researcher_id;
+        if ( $request_supervisor1_id1!==$researcherid && $request_supervisor1_id1!==$researcherid )
+            {
+                return response()->json([
+                'status'  => 'error',
+                'message' => 'You can only edit supervisions where you are a supervisor or co-supervisor.',
+             ], 403);
+            } 
+
+            $supervision->update($request->validated());
+        return response()->json([
+            'status'  => 'success',
+            'message' => 'Supervision updated successfully.',
+            'data'    => new SingleResearchSupervisionResource($supervision),
+        ], 201);
+
+    } catch (\Exception $e) {
+        return response()->json([
+            'status'  => 'error',
+            'message' => 'Something went wrong.',
+            'errors'  => $e->getMessage(),
+        ], 500);
+    }
+    
+    }
+
+        
+
+
+
+
 
     
 

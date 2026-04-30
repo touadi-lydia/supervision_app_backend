@@ -28,6 +28,8 @@ class ResearcherController extends Controller
         $q->whereIn('id', $ids);
     });
     }
+
+    
     
     // for the get signle user we search for its information in the researchers table and we pass it though another ressource ?
     $users = $query->latest()->paginate(10);
