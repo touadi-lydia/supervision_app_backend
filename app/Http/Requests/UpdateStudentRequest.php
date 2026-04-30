@@ -27,24 +27,24 @@ class UpdateStudentRequest extends FormRequest
     {
         $id = $this->route('id'); // gets the {id} from URL
         return [
-            'id'=> ['sometimes','string', Rule::unique('students', 'id')->ignore($id, 'id'),],
-            'first_name'    => 'sometimes|string|max:255',
-            'last_name'     => 'sometimes|string|max:255',
-            'institution'   => 'nullable|string|max:255',
-            'level'         => 'nullable|string|max:255',
+            'first_name'    => 'required|string|max:255',
+            'last_name'     => 'required|string|max:255',
+            'email'     => 'required|string|max:255',
+            'institution'   => 'required|string|max:255',
+            'level'         => 'required|string|max:255',
             'speciality'    => 'nullable|string|max:255',
-            'academic_year' => 'nullable|string|max:9',
-            'status'        => 'nullable|in:active,inactive,graduated',
+            'status'        => 'required|in:active,inactive',
         ];
     }
     public function messages(): array
     {
         return [
-           'id.required'      => 'The student id is required.',
-            'id.unique'        => 'This id is already registered.',
+           'email.required'      => 'The student email is required.',
+           'level.required'      => 'The student level is required.',
+           'institution.required'      => 'The student institution is required.',
             'first_name.required'      => 'First name is required.',
             'last_name.required'       => 'Last name is required.',
-            'status.in'                => 'Status must be active, inactive, graduated.',
+            'status.in'                => 'Status must be active, inactive.',
         ];
     }
     protected function failedValidation(Validator $validator): void

@@ -27,13 +27,12 @@ class StoreStudentRequest extends FormRequest
     {    
         return [
             'id'=> ['sometimes','string', Rule::unique('students', 'id')],
-            'first_name'    => 'sometimes|string|max:255',
-            'last_name'     => 'sometimes|string|max:255',
+            'first_name'    => 'required|string|max:255',
+            'last_name'     => 'required|string|max:255',
             'email' => ['sometimes','email','max:50',Rule::unique('students', 'email')],
-            'institution'   => 'nullable|string|max:255',
-            'level'         => 'nullable|string|max:255',
+            'institution'   => 'required|string|max:255',
+            'level'         => 'required|string|max:255',
             'speciality'    => 'nullable|string|max:255',
-            'academic_year' => 'nullable|string|max:9',
             'status'        => 'nullable|in:active,inactive,graduated',
         ];
     }
@@ -42,10 +41,14 @@ class StoreStudentRequest extends FormRequest
     {
         return [
            'id.required'      => 'The student id is required.',
+           'email.required'      => 'The email is required.',
             'id.unique'        => 'This id is already registered.',
+            'email.unique'        => 'This email is already registered.',
+           'level.required'      => 'The student level is required.',
+           'institution.required'      => 'The student institution is required.',
             'first_name.required'      => 'First name is required.',
             'last_name.required'       => 'Last name is required.',
-            'status.in'                => 'Status must be active, inactive, graduated.',
+            'status.in'                => 'Status must be active, inactive.',
         ];
     }
     protected function failedValidation(Validator $validator): void

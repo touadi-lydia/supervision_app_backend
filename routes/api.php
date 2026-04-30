@@ -1,23 +1,41 @@
 <?php
-
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\AuthController;
+use Illuminate\Http\Request;
 use App\Http\Controllers\ResearchSupervisionController;
 use App\Http\Controllers\ResearcherController;
 use App\Http\Controllers\ProjectSupervisionController;
 use App\Http\Controllers\StudentController;
 use App\Http\Controllers\LandingPageController;
 
-Route::get('/user', function (Request $request) {
+// Public routes
+Route::post('/login', [AuthController::class, 'login']);
+
+/* Route::get('/user', function (Request $request) {
     return $request->user();
-})->middleware('auth:sanctum');
+})->middleware('auth:sanctum');*/
+
+// Protected routes
+Route::middleware('auth:sanctum')->group(function () {
+    Route::get('/me',               [AuthController::class, 'me']);
+    Route::put('/profile',          [AuthController::class, 'updateProfile']);
+    Route::post('/change-password', [AuthController::class, 'changePassword']);
+    Route::post('/logout',          [AuthController::class, 'logout']);
+    Route::post('/logout-all',      [AuthController::class, 'logoutAll']);
+    Route::delete('/account',       [AuthController::class, 'deleteAccount']); 
+    });
+
 
 Route::get('/landing-page/supervisions',[LandingPageController::class,'send_supervisions']);
 Route::get('/landing-page/researchers',[LandingPageController::class,'send_supervisors']);
 Route::get('/landing-page/numbers',[LandingPageController::class,'send_numbers']);
 
 
-Route::get('/users',[ResearcherController::class,'index']);
+Route::middleware(['auth:sanctum', 'role:admin'])->group(function () {
+    Route::get('/users',[ResearcherController::class,'index']);
+});   
+
+//Route::get('/users',[ResearcherController::class,'index']);
 Route::get('/users/filter-options', [ResearchSupervisionController::class, 'filterOptions']); // returns the list of researchers and supervisors
 Route::get('/users/getresearchers',[ResearcherController::class,'sendResearchers']);
 Route::get('/users/{id}',[ResearcherController::class,'show']);
@@ -42,5 +60,6 @@ Route::post('/researchsupervisions',[ResearchSupervisionController::class, 'stor
 
 Route::get('/students',[StudentController::class,'index']);
 Route::get('/students/getstudents',[StudentController::class,'sendStudents']);
-Route::put('/students/{id}',[StudentController::class,'update'])->where('id', '.*'); // allows slashes in the id
+Route::put('/students/{id}',[StudentController::class,'update'])->where('id', '.*'); // allows slashes in the id 
+Route::get('/students/{id}',[StudentController::class,'sendStudent'])->where('id', '.*'); // allows slashes in the id 
 Route::post('/students',[StudentController::class, 'store']);

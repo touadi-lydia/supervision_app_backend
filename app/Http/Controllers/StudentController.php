@@ -7,6 +7,7 @@ use App\Models\Student;
 use App\Http\Requests\StoreStudentRequest;
 use App\Http\Requests\UpdatestudentRequest;
 use App\Http\Resources\StudentResource;
+use Carbon\Carbon;
 
 class StudentController extends Controller
 {
@@ -39,7 +40,14 @@ class StudentController extends Controller
         'current_page' => $students->currentPage(),
         'last_page' => $students->lastPage(),
     ]);
-}
+}  //sendStudent
+
+public function sendStudent($id){
+     
+    $user = Student::findOrFail($id);
+    $user->academic_year = $user->academic_year ?? now()->year;
+     return new StudentResource($user); 
+    }
 
 public function sendStudents(){
          $supervisors = Student::get(['id', 'first_name', 'last_name'])
@@ -57,7 +65,9 @@ public function sendStudents(){
 public function store(StoreStudentRequest $request)
     { 
     try {
-        $student = Student::create($request->validated());
+        $data = $request->validated();
+        $data['academic_year'] = $data['academic_year'] ?? Carbon::now()->year;
+        $student = Student::create($data);
 
         return response()->json([
             'status'  => 'success',
@@ -78,7 +88,13 @@ public function store(StoreStudentRequest $request)
     { 
     try {
         $student = Student::findOrFail($id);
-        $student->update($request->validated());
+        $data = $request->validated();
+
+        // keep existing value OR set current year if null
+        $data['academic_year'] = Carbon::now()->year;
+
+        $student->update($data);
+        
         return response()->json([
             'status'  => 'success',
             'message' => 'Student updated successfully.',
