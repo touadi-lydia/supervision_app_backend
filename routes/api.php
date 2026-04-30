@@ -30,12 +30,9 @@ Route::get('/landing-page/supervisions',[LandingPageController::class,'send_supe
 Route::get('/landing-page/researchers',[LandingPageController::class,'send_supervisors']);
 Route::get('/landing-page/numbers',[LandingPageController::class,'send_numbers']);
 
+ 
 
-Route::middleware(['auth:sanctum', 'role:admin'])->group(function () {
-    Route::get('/users',[ResearcherController::class,'index']);
-});   
-
-//Route::get('/users',[ResearcherController::class,'index']);
+Route::get('/users',[ResearcherController::class,'index']);
 Route::get('/users/filter-options', [ResearchSupervisionController::class, 'filterOptions']); // returns the list of researchers and supervisors
 Route::get('/users/getresearchers',[ResearcherController::class,'sendResearchers']);
 Route::get('/users/{id}',[ResearcherController::class,'show']);
