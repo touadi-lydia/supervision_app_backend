@@ -11,6 +11,8 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use Illuminate\Validation\Rule;
+use App\Enum\UserRoles;
 
 class AuthController extends Controller
 {
@@ -24,8 +26,9 @@ class AuthController extends Controller
             'username'   => 'required|string|unique:users',
             'email'      => 'required|email|unique:users',
             'phone'      => 'required|string|unique:users',
-            'role'       => 'required|string|in:supervisor,labo_director,labo_assistant,admin',
-        ]);
+            'role' => ['required', 'string', \Illuminate\Validation\Rule::in(
+    array_column(\App\Enum\UserRoles::cases(), 'value')
+)],            ]);
 
         return response()->json($this->authService->createUser($validated), 201);
     }

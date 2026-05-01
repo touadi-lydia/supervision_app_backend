@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
+use App\Enum\UserRoles;
 
 class RoleMiddleware
 {
@@ -11,7 +12,10 @@ class RoleMiddleware
     {
         $user = $request->user();
 
-        if (!$user || !in_array($user->role, $roles)) {
+        // Map the string role names passed in the route to their enum values
+        $validRoles = array_map(fn($r) => UserRoles::from($r)->value, $roles);
+
+        if (!$user || !in_array($user->role, $validRoles)) {
             return response()->json([
                 'message' => 'Unauthorized. You do not have permission to access this resource.'
             ], 403);
