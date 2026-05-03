@@ -5,11 +5,14 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use App\Services\AuthService;
 use App\Notifications\TwoFactorCodeNotification;
+use Laravel\Socialite\Facades\Socialite; 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use Illuminate\Validation\Rule;
+use App\Enum\UserRoles;
 
 class AuthController extends Controller
 {
@@ -23,8 +26,9 @@ class AuthController extends Controller
             'username'   => 'required|string|unique:users',
             'email'      => 'required|email|unique:users',
             'phone'      => 'required|string|unique:users',
-            'role'       => 'required|string|in:supervisor,labo_director,labo_assistant,admin',
-        ]);
+            'role' => ['required', 'string', \Illuminate\Validation\Rule::in(
+    array_column(\App\Enum\UserRoles::cases(), 'value')
+)],            ]);
 
         return response()->json($this->authService->createUser($validated), 201);
     }
@@ -217,4 +221,54 @@ class AuthController extends Controller
             'message' => 'A new verification code has been sent to your email',
         ], 200);
     }
+
+    public function redirectToGoogle()
+{
+    $url = \Laravel\Socialite\Facades\Socialite::driver('google')
+        ->stateless()
+        ->redirect()
+        ->getTargetUrl();
+
+    return response()->json(['url' => $url]);
+}
+
+public function handleGoogleCallback()
+{
+    try {
+        $googleUser = \Laravel\Socialite\Facades\Socialite::driver('google')
+            ->stateless()
+            ->user();
+
+        $user = User::where('email', $googleUser->getEmail())->first();
+
+        if (!$user) {
+            return response()->json([
+                'status'  => false,
+                'message' => 'No account found with this Google email. Please contact your administrator.',
+            ], 404);
+        }
+
+        if (!$user->is_active) {
+            return response()->json([
+                'status'  => false,
+                'message' => 'Your account is inactive.',
+            ], 403);
+        }
+
+        $token = $user->createToken('auth_token', ['*'])->plainTextToken;
+
+        return response()->json([
+            'status'       => true,
+            'access_token' => $token,
+            'user'         => $user,
+        ], 200);
+
+    } catch (\Exception $e) {
+        return response()->json([
+            'status'  => false,
+            'message' => 'Google authentication failed',
+            'error'   => $e->getMessage(),
+        ], 500);
+    }
+}
 }

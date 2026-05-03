@@ -29,13 +29,13 @@ class ResearcherController extends Controller
     });
     }
 
-    
-    
     // for the get signle user we search for its information in the researchers table and we pass it though another ressource ?
+    $exportusers=$query->latest()->get();
     $users = $query->latest()->paginate(10);
 
     return response()->json([
         'data' => ResearcherResource::collection($users),
+        'exportdata'=>ResearcherResource::collection($exportusers),
         'current_page' => $users->currentPage(),
         'last_page' => $users->lastPage(),
     ]);

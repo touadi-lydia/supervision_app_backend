@@ -32,11 +32,13 @@ class StudentController extends Controller
     if (!empty($studentIds)) {
         $query->whereIn('id', $studentIds);
     } // it works well ?student_ids[]=49/55177&student_ids[]=02/06995
-
+ 
+    $exportstudents=$query->latest()->get();
     $students = $query->latest()->paginate(10);
 
     return response()->json([
         'data' => StudentResource::collection($students),
+        'exportdata'=>StudentResource::collection($exportstudents),
         'current_page' => $students->currentPage(),
         'last_page' => $students->lastPage(),
     ]);

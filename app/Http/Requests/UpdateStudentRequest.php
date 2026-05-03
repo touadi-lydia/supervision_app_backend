@@ -36,6 +36,23 @@ class UpdateStudentRequest extends FormRequest
             'status'        => 'required|in:active,inactive',
         ];
     }
+    
+    public function withValidator($validator) {
+        $validator->after(function($validator) {
+
+            $levelsWithoutSpeciality = ['1CP', '2CP', '1CS'];
+
+            if (
+                in_array($this->level, $levelsWithoutSpeciality) &&
+                !empty($this->speciality)
+            ) {
+                $validator->errors()->add(
+                    'speciality',
+                    "Students at level {$this->level} do not have a speciality."
+                );
+            }
+        });
+    }
     public function messages(): array
     {
         return [

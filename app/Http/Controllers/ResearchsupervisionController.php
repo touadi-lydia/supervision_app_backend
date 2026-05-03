@@ -46,16 +46,18 @@ class ResearchsupervisionController extends Controller
           ->orWhereIn('supervisor2_id', $supervisorsIds);
     });
     }
-    
+    $exportsupervisions=$query->latest()->get();
     $supervisions = $query->latest()->paginate(10);
 
     return response()->json([
         'data' => ResearchSupervisionResource::collection($supervisions),
+        'exportdata'=>ResearchSupervisionResource::collection($exportsupervisions),
         'current_page' => $supervisions->currentPage(),
         'last_page' => $supervisions->lastPage(),
     ]);
 
    }
+   
 
    public function myIndex(Request $request) {
 
@@ -69,24 +71,39 @@ class ResearchsupervisionController extends Controller
           ->orWhere('supervisor2_id', $researcherId);
     });
 
-    // apply your existing filters
     $query->when($request->status, fn($q) =>
-        $q->whereIn('status', (array) $request->status)
+        $q->where('status',  (array) $request->status) 
     );
-    $query->when($request->type, fn($q) =>
-        $q->whereIn('type', (array) $request->type)
+    $query->when($request->start_date, fn($q) =>
+        $q->where('start_date', '>=', $request->start_date) 
     );
-    $query->when($request->has('search'), fn($q) =>
-        $q->where(function($inner) use ($request) {
-            $inner->where('title', 'like', "%{$request->search}%")
-                  ->orWhere('theme', 'like', "%{$request->search}%");
-        })
+     $query->when($request->prevented_date, fn($q) =>
+        $q->where('planned_end_date', '<=', $request->prevented_date) 
     );
+    $researchersIds = $request->get('researchersIds', []);
+    if (!empty($researchersIds)) {
+    $query->where(function ($q) use ($researchersIds) {
+        $q->whereIn('researcher1_id', $researchersIds);
+    });
+    }
 
+    $themes = $request->get('themes', []);
+    if (!empty($themes)) { $query->whereIn('theme', $themes); }
+
+    $supervisorsIds = $request->query('supervisorsIds', []);
+    if (!empty($supervisorsIds)) {
+    $query->where(function ($q) use ($supervisorsIds) {
+        $q->whereIn('supervisor1_id', $supervisorsIds)
+          ->orWhereIn('supervisor2_id', $supervisorsIds);
+    });
+    }
+
+    $$exportsupervisions=$query->latest()->get();
     $supervisions = $query->latest()->paginate(10);
 
     return response()->json([
         'data' => ResearchSupervisionResource::collection($supervisions),
+        'exportdata'=>ResearchSupervisionResource::collection($exportsupervisions),
         'current_page' => $supervisions->currentPage(),
         'last_page' => $supervisions->lastPage(),
     ]);
@@ -215,14 +232,17 @@ class ResearchsupervisionController extends Controller
     public function mystore(StoreResearchSupervisionRequest $request)
     { 
     try {
-        $researcherid = $reequest->user()->researcher->researcher_id;
-        if ( $request_supervisor1_id1!==$researcherid && $request_supervisor1_id1!==$researcherid )
+        $researcherid = $request->user()->researcher->researcher_id;
+        if ( $request->supervisor1_id!==$researcherid && $request->supervisor2_id!==$researcherid )
             {
                 return response()->json([
                 'status'  => 'error',
-                'message' => 'You can only create supervisions where you are a supervisor or co-supervisor.',
+                'message' => 'Validation failed.',
+                'errors'  => [
+                'supervisor' => ['You can only add supervisions where you remain a supervisor or co-supervisor.']
+                ]
              ], 403);
-            } 
+             }
 
         $supervision = ResearchSupervision::create($request->validated());
 
@@ -245,17 +265,21 @@ class ResearchsupervisionController extends Controller
     public function myupdate(StoreResearchSupervisionRequest $request,$id)
     { 
     try {
-        $supervision = ResearchSupervision::findOrFail($id);
-
-        $researcherid = $reequest->user()->researcher->researcher_id;
-        if ( $request_supervisor1_id1!==$researcherid && $request_supervisor1_id1!==$researcherid )
+        $newSupervisor1 = $request->supervisor1_id;
+        $newSupervisor2 = $request->supervisor2_id;
+        $researcherid = $request->user()->researcher->researcher_id;
+        if ( $newSupervisor1!==$researcherid && $newSupervisor2!==$researcherid )
             {
                 return response()->json([
                 'status'  => 'error',
-                'message' => 'You can only edit supervisions where you are a supervisor or co-supervisor.',
+                'message' => 'Validation failed.',
+                'errors'  => [
+                'supervisor' => ['You can only edit supervisions where you remain a supervisor or co-supervisor.']
+                ]
              ], 403);
-            } 
+             }
 
+            $supervision = ResearchSupervision::findOrFail($id);
             $supervision->update($request->validated());
         return response()->json([
             'status'  => 'success',
