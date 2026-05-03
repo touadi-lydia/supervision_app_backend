@@ -24,9 +24,9 @@ class AuthService
             return ['status' => false, 'message' => 'Invalid credentials', 'code' => 401];
         }
 
-        if (!$user->is_active) {
+       /* if (!$user->is_active) {
             return ['status' => false, 'message' => 'Account disabled', 'code' => 403];
-        }
+        } */
 
         if (!$user->reinitialized_password && Hash::check(self::DEFAULT_PASSWORD, $user->password)) {
             $token = $user->createToken('auth_token', ['change-password'])->plainTextToken;

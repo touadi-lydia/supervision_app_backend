@@ -29,7 +29,6 @@ class ProjectSupervision extends Model
         'status',
     ];
 
-    // ── Relationships ──────────────────────────────
     public function supervisor1()
     {
         return $this->belongsTo(Researcher::class, 'supervisor1_id', 'researcher_id');
@@ -39,14 +38,24 @@ class ProjectSupervision extends Model
     {
         return $this->belongsTo(Researcher::class, 'supervisor2_id', 'researcher_id');
     }
-
-    public function intern1()
+     
+    // Student 1
+    public function student1()
     {
         return $this->belongsTo(Student::class, 'intern1_id', 'id');
     }
 
-    public function intern2()
+    // Student 2 (nullable)
+    public function student2()
     {
         return $this->belongsTo(Student::class, 'intern2_id', 'id');
     }
+    
+    protected $casts = [
+    'start_date'     => 'date',
+    'prevented_date' => 'date',
+    'planned_end_date' => 'date',
+    'real_end_date'  => 'date',
+    ];
+    // i guess here we should change the fillable i changed it now to rerun the migrations wait check d'abprds your tables then choufi if we need to rerun them
 }

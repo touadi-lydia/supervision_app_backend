@@ -27,9 +27,12 @@ class Student extends Model
         'status'
     ];
 
-    public function supervisions()
-{
-    return $this->hasMany(\App\Models\ProjectSupervision::class, 'intern1_id', 'id');
-}
-    
+    public function student1()
+    {
+        return $this->hasMany(ProjectSupervision::class, 'student1_id', 'id');
+    }
+    public function student2()
+    {
+        return $this->hasMany(ProjectSupervision::class, 'student2_id', 'id');
+    }
 }

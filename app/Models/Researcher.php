@@ -16,35 +16,45 @@ class Researcher extends Model
     public $timestamps = true;
 
     protected $fillable = [
-    'researcher_id',
-    'full_name',
-    'email',
-    'phone',
-    'degree',              // was 'diploma'
-    'original_institution',
-    'role',                // was 'quality'
-    'research_grade',
-    'status',              // was 'researcher_status'
-    'hindex',
-    'team',
-    'url_dblp',            // was 'dblp_url'
-    'url_google_scholar',  // was 'google_scholar_url'
-    'url_researchgate',    // was 'researchgate_url'
-    'url_personal',        // was 'personal_website_url'
-];
+        'researcher_id',
+        'user_id',
+        'full_name',
+        'email',
+        'phone',
+        'degree',
+        'original_institution',
+        'quality',
+        'research_grade',
+        'status',
+        'hindex',
+        'team',
+        'url_dblp',
+        'url_google_scholar',
+        'url_researchgate',
+        'url_personal',
+        'role',
+    ];
 
     public function user()
     {
         return $this->belongsTo(User::class);
     }
+    public function supervisedProjects1()
+    {
+        return $this->hasMany(ProjectSupervision::class, 'supervisor1_id', 'researcher_id');
+    }
 
-    public function projectSupervisions()
-{
-    return $this->hasMany(\App\Models\ProjectSupervision::class, 'supervisor1_id', 'researcher_id');
-}
+    public function supervisedProjects2()
+    {
+        return $this->hasMany(ProjectSupervision::class, 'supervisor2_id', 'researcher_id');
+    }
 
-public function researchSupervisions()
-{
-    return $this->hasMany(\App\Models\ResearchSupervision::class, 'supervisor1_id', 'researcher_id');
+    public function previousResearches(){
+    return $this->belongsToMany(
+        PreviousResearch::class,  //99114
+        'research_researcher',
+        'researcher_id',
+        'research_id'
+    )->withPivot('role')->withTimestamps();
 }
 }
