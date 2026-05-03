@@ -16,24 +16,22 @@ class Researcher extends Model
     public $timestamps = true;
 
     protected $fillable = [
-        'researcher_id',
-        'user_id',
-        'full_name',
-        'email',
-        'phone',
-        'diploma',
-        'original_institution',
-        'quality',
-        'research_grade',
-        'researcher_status',
-        'hindex',
-        'team',
-        'dblp_url',
-        'google_scholar_url',
-        'researchgate_url',
-        'personal_website_url',
-        'user_id'
-    ];
+    'researcher_id',
+    'full_name',
+    'email',
+    'phone',
+    'degree',              // was 'diploma'
+    'original_institution',
+    'role',                // was 'quality'
+    'research_grade',
+    'status',              // was 'researcher_status'
+    'hindex',
+    'team',
+    'url_dblp',            // was 'dblp_url'
+    'url_google_scholar',  // was 'google_scholar_url'
+    'url_researchgate',    // was 'researchgate_url'
+    'url_personal',        // was 'personal_website_url'
+];
 
     public function user()
     {

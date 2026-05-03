@@ -57,30 +57,30 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/analytics/keywords',              [LaboDirectorAnalyticsController::class, 'keywords']);
 
         // Full CRUD on researchers, students, supervisions
-        Route::apiResource('researchers',              ResearcherController::class);
-        Route::apiResource('students',                 StudentController::class);
-        Route::apiResource('supervisions',             SupervisionController::class);
+        Route::apiResource('researchers',  ResearcherController::class);
+        Route::apiResource('students',     StudentController::class);
+        Route::apiResource('supervisions', SupervisionController::class);
     });
 
     // ── Labo Director + Labo Assistant (read access on supervisions/students) ──
     Route::middleware('role:labo_director,labo_assistant')->group(function () {
-        Route::get('/students',                        [StudentController::class, 'index']);
-        Route::get('/students/{student}',              [StudentController::class, 'show']);
-        Route::get('/supervisions',                    [SupervisionController::class, 'index']);
-        Route::get('/supervisions/{supervision}',      [SupervisionController::class, 'show']);
+        Route::get('/students',                   [StudentController::class, 'index']);
+        Route::get('/students/{student}',         [StudentController::class, 'show']);
+        Route::get('/supervisions',               [SupervisionController::class, 'index']);
+        Route::get('/supervisions/{supervision}', [SupervisionController::class, 'show']);
     });
 
     // ── Supervisor only ────────────────────────────────────────────────────
     Route::middleware('role:supervisor')->group(function () {
-        Route::get('/my-supervisions',                 [SupervisionController::class, 'mySupervisions']);
-        Route::post('/supervisions',                   [SupervisionController::class, 'store']);
-        Route::put('/supervisions/{supervision}',      [SupervisionController::class, 'update']);
+        Route::get('/my-supervisions',  [SupervisionController::class, 'mySupervisions']);
+        Route::get('/my-researchers',   [ResearcherController::class,  'myResearchers']);
+        Route::post('/supervisions',    [SupervisionController::class, 'store']);
     });
 
     // ── Supervisor + Labo Director (researcher dashboard) ─────────────────
     Route::middleware('role:supervisor,labo_director')->group(function () {
-        Route::get('/researcher/stats',                [ResearcherDashboardController::class, 'stats']);
-        Route::get('/researcher/supervisions',         [ResearcherDashboardController::class, 'supervisions']);
-        Route::get('/researcher/supervisions-per-year',[ResearcherDashboardController::class, 'supervisionsPerYear']);
+        Route::get('/researcher/stats',                 [ResearcherDashboardController::class, 'stats']);
+        Route::get('/researcher/supervisions',          [ResearcherDashboardController::class, 'supervisions']);
+        Route::get('/researcher/supervisions-per-year', [ResearcherDashboardController::class, 'supervisionsPerYear']);
     });
 });
