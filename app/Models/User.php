@@ -9,7 +9,7 @@ use Laravel\Sanctum\HasApiTokens;
 
 class User extends Authenticatable
 {
-    use HasFactory, Notifiable, HasApiTokens ;
+    use HasApiTokens, HasFactory, Notifiable;
 
     protected $fillable = [
         'first_name',
@@ -39,17 +39,16 @@ class User extends Authenticatable
     protected function casts(): array
     {
         return [
-            'email_verified_at' => 'datetime',
-            'password' => 'hashed',
-            'is_active' => 'boolean',
-            'two_factor_enabled' => 'boolean',
+            'email_verified_at'   => 'datetime',
+            'password'            => 'hashed',
+            'is_active'           => 'boolean',
+            'two_factor_enabled'  => 'boolean',
             'reinitialized_password' => 'boolean',
-            'two_factor_expires_at' => 'datetime',
-            'password_changed_at' => 'datetime',
+            'two_factor_expires_at'  => 'datetime',
+            'password_changed_at'    => 'datetime',
         ];
     }
 
-    // Helper methods for role checking
     public function isAdmin(): bool
     {
         return $this->role === 'admin';
@@ -69,13 +68,12 @@ class User extends Authenticatable
     {
         return $this->role === 'supervisor';
     }
-    
+
     public function researcher()
     {
         return $this->hasOne(Researcher::class);
     }
 
-    // Two-factor authentication methods
     public function generateTwoFactorCode(): void
     {
         $this->timestamps = false;
