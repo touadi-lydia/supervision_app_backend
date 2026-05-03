@@ -33,13 +33,17 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout-all',      [AuthController::class, 'logoutAll']);
     Route::delete('/account',       [AuthController::class, 'deleteAccount']);
 
-    // ── Admin only ─────────────────────────────────────────────────────────
+    // ── Admin only (create/delete users) ───────────────────────────────────
     Route::middleware('role:admin')->group(function () {
         Route::post('/create-user',        [AuthController::class, 'createUser']);
-        Route::get('/admin/users',         [UserController::class, 'index']);
-        Route::get('/admin/users/{id}',    [UserController::class, 'show']);
-        Route::put('/admin/users/{id}',    [UserController::class, 'update']);
         Route::delete('/admin/users/{id}', [UserController::class, 'destroy']);
+    });
+
+    // ── User Management — admin, labo_director, labo_assistant ─────────────
+    Route::middleware('role:admin,labo_director,labo_assistant')->group(function () {
+        Route::get('/admin/users',      [UserController::class, 'index']);
+        Route::get('/admin/users/{id}', [UserController::class, 'show']);
+        Route::put('/admin/users/{id}', [UserController::class, 'update']);
     });
 
     // ── Labo Director only ─────────────────────────────────────────────────
@@ -56,25 +60,25 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/analytics/by-date-range',         [LaboDirectorAnalyticsController::class, 'byDateRange']);
         Route::get('/analytics/keywords',              [LaboDirectorAnalyticsController::class, 'keywords']);
 
-        // Full CRUD on researchers, students, supervisions
-        Route::apiResource('researchers',  ResearcherController::class);
-        Route::apiResource('students',     StudentController::class);
+        // Researchers — labo_director only
+        Route::apiResource('researchers', ResearcherController::class);
+    });
+
+    // ── Supervisions management — admin + labo_director ────────────────────
+    Route::middleware('role:admin,labo_director')->group(function () {
         Route::apiResource('supervisions', SupervisionController::class);
     });
 
-    // ── Labo Director + Labo Assistant (read access on supervisions/students) ──
-    Route::middleware('role:labo_director,labo_assistant')->group(function () {
-        Route::get('/students',                   [StudentController::class, 'index']);
-        Route::get('/students/{student}',         [StudentController::class, 'show']);
-        Route::get('/supervisions',               [SupervisionController::class, 'index']);
-        Route::get('/supervisions/{supervision}', [SupervisionController::class, 'show']);
+    // ── Student management — admin, labo_director, labo_assistant ──────────
+    Route::middleware('role:admin,labo_director,labo_assistant')->group(function () {
+        Route::apiResource('students', StudentController::class);
     });
 
     // ── Supervisor only ────────────────────────────────────────────────────
     Route::middleware('role:supervisor')->group(function () {
-        Route::get('/my-supervisions',  [SupervisionController::class, 'mySupervisions']);
-        Route::get('/my-researchers',   [ResearcherController::class,  'myResearchers']);
-        Route::post('/supervisions',    [SupervisionController::class, 'store']);
+        Route::get('/my-supervisions', [SupervisionController::class, 'mySupervisions']);
+        Route::get('/my-researchers',  [ResearcherController::class,  'myResearchers']);
+        Route::post('/supervisions',   [SupervisionController::class, 'store']);
     });
 
     // ── Supervisor + Labo Director (researcher dashboard) ─────────────────
