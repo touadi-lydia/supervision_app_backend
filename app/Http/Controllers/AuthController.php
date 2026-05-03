@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use App\Models\RefreshToken;
 
 class AuthController extends Controller
 {
@@ -78,16 +79,20 @@ class AuthController extends Controller
     }
 
     public function logout(Request $request)
-    {
-        $request->user()->currentAccessToken()->delete();
-        return response()->json(['message' => 'Logged out successfully'], 200);
-    }
+{
+    $user = $request->user();
+    $user->currentAccessToken()->delete();
+    RefreshToken::where('user_id', $user->id)->delete();
+    return response()->json(['message' => 'Logged out successfully'], 200);
+}
 
     public function logoutAll(Request $request)
-    {
-        $request->user()->tokens()->delete();
-        return response()->json(['message' => 'Logged out from all devices successfully'], 200);
-    }
+{
+    $user = $request->user();
+    $user->tokens()->delete();
+    RefreshToken::where('user_id', $user->id)->delete();
+    return response()->json(['message' => 'Logged out from all devices successfully'], 200);
+}
 
     public function forgotPassword(Request $request)
 {
@@ -189,13 +194,14 @@ class AuthController extends Controller
 
         $user->resetTwoFactorCode();
 
-        $token = $user->createToken('auth_token', ['*'])->plainTextToken;
+        $result = $this->authService->generateNewTokenPair($user);
 
-        return response()->json([
-            'status'       => true,
-            'access_token' => $token,
-            'user'         => $user,
-        ], 200);
+return response()->json([
+    'status'        => true,
+    'access_token'  => $result['access_token'],
+    'refresh_token' => $result['refresh_token'],
+    'user'          => $result['user'],
+], 200);
     }
 
     public function resendTwoFactor(Request $request)
@@ -252,13 +258,14 @@ public function handleGoogleCallback()
             ], 403);
         }
 
-        $token = $user->createToken('auth_token', ['*'])->plainTextToken;
+        $result = $this->authService->generateNewTokenPair($user);
 
-        return response()->json([
-            'status'       => true,
-            'access_token' => $token,
-            'user'         => $user,
-        ], 200);
+return response()->json([
+    'status'       => true,
+    'access_token' => $result['access_token'],
+    'refresh_token'=> $result['refresh_token'],
+    'user'         => $result['user'],
+], 200);
 
     } catch (\Exception $e) {
         return response()->json([
