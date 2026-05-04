@@ -14,8 +14,6 @@ class ProjectSupervision extends Model
     public $timestamps = true;
 
     protected $fillable = [
-        'student1_id',
-        'student2_id',
         'intern1_id',
         'intern2_id',
         'supervisor1_id',
@@ -25,11 +23,10 @@ class ProjectSupervision extends Model
         'theme',
         'summary',
         'key_words',
-        'start_date', 
-        'prevented_date',
+        'start_date',
         'planned_end_date',
         'real_end_date',
-        'status'
+        'status',
     ];
 
     public function supervisor1()
@@ -37,7 +34,6 @@ class ProjectSupervision extends Model
         return $this->belongsTo(Researcher::class, 'supervisor1_id', 'researcher_id');
     }
 
-    // Supervisor 2 (nullable)
     public function supervisor2()
     {
         return $this->belongsTo(Researcher::class, 'supervisor2_id', 'researcher_id');

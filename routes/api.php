@@ -8,7 +8,15 @@ use App\Http\Controllers\ProjectSupervisionController;
 use App\Http\Controllers\StudentController;
 use App\Http\Controllers\LandingPageController;
 
-// Public routes
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\ResearcherDashboardController;
+use App\Http\Controllers\LaboDirectorAnalyticsController;
+//use App\Http\Controllers\ResearcherController; i used my controllers 
+//use App\Http\Controllers\SupervisionController;
+
+
+// ── Public routes ──────────────────────────────────────────────────────────
 Route::post('/login',                  [AuthController::class, 'login']);
 Route::post('/forgot-password',        [AuthController::class, 'forgotPassword']);
 Route::post('/reset-password',         [AuthController::class, 'resetPassword']);
@@ -36,8 +44,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::delete('/account',       [AuthController::class, 'deleteAccount']); 
     });
 
-
-
+// admin,labo_director,labo_assistant they have the right of all cruds 
  Route::middleware(['auth:sanctum', 'role:admin,labo_director,labo_assistant'])->group(function () {
     Route::get('/users',[ResearcherController::class,'index']);
     Route::get('/users/filter-options', [ResearchSupervisionController::class, 'filterOptions']); // returns the list of researchers and supervisors
@@ -83,11 +90,10 @@ Route::middleware('auth:sanctum')->group(function () {
 });
 
 
-//? now let's work on the supervisors apis  
+//? now the supervisors apis  
    Route::middleware(['auth:sanctum', 'role:supervisor'])->group(function () {
 
     // Project supervisions - only mine
-
     Route::get('/my/projectsupervisions/filter-options',  [ProjectSupervisionController::class, 'filterOptions']);
     Route::get('/my/researchsupervisions/filter-options', [ResearchSupervisionController::class, 'filterOptions']);
     Route::get('/my/projectsupervisions/getresearchers',  [ProjectSupervisionController::class, 'sendResearchers']);
@@ -105,7 +111,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::put('/my/researchsupervisions/{id}',    [ResearchSupervisionController::class, 'myupdate']);
     Route::post('/my/researchsupervisions',        [ResearchSupervisionController::class, 'mystore']);
 
-    // supervisors can 
+    // supervisors can view edit add students 
     Route::get('/my/students',[StudentController::class,'index']);
     Route::get('/my/students/getstudents',[StudentController::class,'sendStudents']);
     Route::get('/my/students/{id}',[StudentController::class,'sendStudent'])->where('id', '.*'); // allows slashes in the id 
@@ -113,11 +119,31 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/my/students',[StudentController::class, 'store']);
 
     });
-
-
-    /*
-     Route::middleware('role:admin,labo_director,labo_assistant')->group(function () {
-        Route::apiResource('students', StudentController::class);
-    });
-    */
  
+    // ── Admin only (create/delete users) ───────────────────────────────────
+    Route::middleware('role:admin')->group(function () {
+        Route::post('/create-user',        [AuthController::class, 'createUser']); // i did this api 
+        Route::delete('/admin/users/{id}', [UserController::class, 'destroy']);
+    });
+
+    // ── Labo Director only ─────────────────────────────────────────────────
+    Route::middleware('role:labo_director')->group(function () {
+        // Dashboard
+        Route::get('/dashboard/stats',                 [DashboardController::class, 'stats']);
+        Route::get('/dashboard/top-supervisors',       [DashboardController::class, 'topSupervisors']);
+        Route::get('/dashboard/recent-interns',        [DashboardController::class, 'recentInterns']);
+        Route::get('/dashboard/supervisions-per-year', [DashboardController::class, 'supervisionsPerYear']);
+
+        // Analytics
+        Route::get('/analytics/stats',                 [LaboDirectorAnalyticsController::class, 'stats']);
+        Route::get('/analytics/by-status',             [LaboDirectorAnalyticsController::class, 'byStatus']);
+        Route::get('/analytics/by-date-range',         [LaboDirectorAnalyticsController::class, 'byDateRange']);
+        Route::get('/analytics/keywords',              [LaboDirectorAnalyticsController::class, 'keywords']);
+      
+    // ── Supervisor + Labo Director (researcher dashboard) ─────────────────
+    Route::middleware('role:supervisor,labo_director')->group(function () {
+        Route::get('/researcher/stats',                 [ResearcherDashboardController::class, 'stats']);
+        Route::get('/researcher/supervisions',          [ResearcherDashboardController::class, 'supervisions']);
+        Route::get('/researcher/supervisions-per-year', [ResearcherDashboardController::class, 'supervisionsPerYear']);
+    });
+});
