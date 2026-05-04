@@ -94,26 +94,26 @@ Route::middleware('auth:sanctum')->group(function () {
    Route::middleware(['auth:sanctum', 'role:supervisor'])->group(function () {
 
     // Project supervisions - only mine
-    Route::get('/my/projectsupervisions/filter-options',  [ProjectSupervisionController::class, 'filterOptions']);
-    Route::get('/my/researchsupervisions/filter-options', [ResearchSupervisionController::class, 'filterOptions']);
-    Route::get('/my/projectsupervisions/getresearchers',  [ProjectSupervisionController::class, 'sendResearchers']);
-    Route::get('/my/projectsupervisions/getstudents',     [ProjectSupervisionController::class, 'sendStudents']);
-    Route::get('/my/researchsupervisions/getresearchers-phd',  [ResearchSupervisionController::class, 'sendResearchersAndPhdStudents']);
+    Route::get('/my/projectsupervisions/filter-options',  [ProjectSupervisionController::class, 'filterOptions']); 
+    Route::get('/my/researchsupervisions/filter-options', [ResearchSupervisionController::class, 'filterOptions']); 
+    Route::get('/my/projectsupervisions/getresearchers',  [ProjectSupervisionController::class, 'sendResearchers']); 
+    Route::get('/my/projectsupervisions/getstudents',     [ProjectSupervisionController::class, 'sendStudents']); 
+    Route::get('/my/researchsupervisions/getresearchers-phd',  [ResearchSupervisionController::class, 'sendResearchersAndPhdStudents']); 
 
-    Route::get('/my/projectsupervisions',          [ProjectSupervisionController::class, 'myIndex']);
-    Route::get('/my/projectsupervisions/{id}',     [ProjectSupervisionController::class, 'show']);
+    Route::get('/my/projectsupervisions',          [ProjectSupervisionController::class, 'myIndex']); 
+    Route::get('/my/projectsupervisions/{id}',     [ProjectSupervisionController::class, 'show']); 
     Route::put('/my/projectsupervisions/{id}',     [ProjectSupervisionController::class, 'myupdate']);
     Route::post('/my/projectsupervisions',         [ProjectSupervisionController::class, 'mystore']);
 
     // Research supervisions - only mine
-    Route::get('/my/researchsupervisions',         [ResearchSupervisionController::class, 'myIndex']);
-    Route::get('/my/researchsupervisions/{id}',    [ResearchSupervisionController::class, 'show']);
-    Route::put('/my/researchsupervisions/{id}',    [ResearchSupervisionController::class, 'myupdate']);
+    Route::get('/my/researchsupervisions',         [ResearchSupervisionController::class, 'myIndex']); 
+    Route::get('/my/researchsupervisions/{id}',    [ResearchSupervisionController::class, 'show']); 
+    Route::put('/my/researchsupervisions/{id}',    [ResearchSupervisionController::class, 'myupdate']); 
     Route::post('/my/researchsupervisions',        [ResearchSupervisionController::class, 'mystore']);
 
     // supervisors can view edit add students 
     Route::get('/my/students',[StudentController::class,'index']);
-    Route::get('/my/students/getstudents',[StudentController::class,'sendStudents']);
+    Route::get('/my/students/getstudents',[StudentController::class,'sendStudents']); 
     Route::get('/my/students/{id}',[StudentController::class,'sendStudent'])->where('id', '.*'); // allows slashes in the id 
     Route::put('/my/students/{id}',[StudentController::class,'update'])->where('id', '.*'); // allows slashes in the id 
     Route::post('/my/students',[StudentController::class, 'store']);

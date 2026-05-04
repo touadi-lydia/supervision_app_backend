@@ -98,7 +98,7 @@ class ResearchsupervisionController extends Controller
     });
     }
 
-    $$exportsupervisions=$query->latest()->get();
+    $exportsupervisions=$query->latest()->get();
     $supervisions = $query->latest()->paginate(10);
 
     return response()->json([
