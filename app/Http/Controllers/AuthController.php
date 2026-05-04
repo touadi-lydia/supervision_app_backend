@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use App\Models\RefreshToken as RefreshTokenModel;
 
 class AuthController extends Controller
 {
@@ -85,7 +86,7 @@ class AuthController extends Controller
     $user->currentAccessToken()->delete();
 
     // Revoke refresh token
-    RefreshToken::where('user_id', $user->id)->delete();
+    RefreshTokenModel::where('user_id', $user->id)->delete();
 
     return response()->json(['message' => 'Logged out successfully'], 200);
 }
@@ -97,7 +98,7 @@ class AuthController extends Controller
     ]);
 
     $hashed = hash('sha256', $request->refresh_token);
-    $stored = RefreshToken::where('token_hash', $hashed)->first();
+    $stored = RefreshTokenModel::where('token_hash', $hashed)->first();
 
     // Not found → possible reuse attack
     if (!$stored) {
@@ -125,7 +126,7 @@ class AuthController extends Controller
 {
     $user = $request->user();
     $user->tokens()->delete();
-    RefreshToken::where('user_id', $user->id)->delete();
+    RefreshTokenModel::where('user_id', $user->id)->delete();
     return response()->json(['message' => 'Logged out from all devices successfully'], 200);
 }
 
