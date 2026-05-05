@@ -4,12 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Models\User;
 use App\Services\AuthService;
-use App\Notifications\TwoFactorCodeNotification;
 use Laravel\Socialite\Facades\Socialite; 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
-use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Illuminate\Validation\Rule;
 use App\Enum\UserRoles;
@@ -96,67 +94,41 @@ class AuthController extends Controller
 {
     $request->validate(['email' => 'required|email|exists:users,email']);
 
-    $user = User::where('email', $request->email)->first();
+    $status = Password::sendResetLink($request->only('email'));
 
-    $user->generateTwoFactorCode();
-    $user->notify(new TwoFactorCodeNotification((string) $user->two_factor_code));
+    if ($status !== Password::RESET_LINK_SENT) {
+        return response()->json(['status' => false, 'message' => 'Failed to send reset link'], 500);
+    }
 
     return response()->json([
         'status'  => true,
-        'message' => 'A password reset code has been sent to your email',
+        'message' => 'A password reset link has been sent to your email',
     ], 200);
 }
 
-    public function verifyForgotPasswordOtp(Request $request)
-{
-    $request->validate([
-        'email' => 'required|email|exists:users,email',
-        'code'  => 'required|string',
-    ]);
-
-    $user = User::where('email', $request->email)->first();
-
-    if (!$user->two_factor_code || $request->code != $user->two_factor_code) {
-        return response()->json(['status' => false, 'message' => 'Invalid OTP code'], 401);
-    }
-
-    if (now()->isAfter($user->two_factor_expires_at)) {
-        return response()->json(['status' => false, 'message' => 'OTP code has expired'], 401);
-    }
-
-    // Don't reset the code yet — keep it alive until password is actually reset
-    return response()->json([
-        'status'  => true,
-        'message' => 'OTP verified. You may now reset your password.',
-        'email'   => $user->email,
-        'token'   => $user->two_factor_code, // used as a temporary proof token
-    ], 200);
-}
 
     public function resetPassword(Request $request)
 {
     $request->validate([
         'email'                 => 'required|email|exists:users,email',
-        'code'                  => 'required|string',
+        'token'                 => 'required|string',
         'password'              => 'required|min:8|confirmed',
         'password_confirmation' => 'required',
     ]);
 
-    $user = User::where('email', $request->email)->first();
+    $status = Password::reset(
+        $request->only('email', 'password', 'password_confirmation', 'token'),
+        function (User $user, string $password) {
+            $user->password               = Hash::make($password);
+            $user->reinitialized_password = true;
+            $user->password_changed_at    = now();
+            $user->save();
+        }
+    );
 
-    if (!$user->two_factor_code || $request->code != $user->two_factor_code) {
-        return response()->json(['status' => false, 'message' => 'Invalid or expired OTP code'], 401);
+    if ($status !== Password::PASSWORD_RESET) {
+        return response()->json(['status' => false, 'message' => 'Invalid or expired reset token'], 400);
     }
-
-    if (now()->isAfter($user->two_factor_expires_at)) {
-        return response()->json(['status' => false, 'message' => 'OTP code has expired'], 401);
-    }
-
-    $user->password               = Hash::make($request->password);
-    $user->reinitialized_password = true;
-    $user->password_changed_at    = now();
-    $user->resetTwoFactorCode();  // clears the OTP after use
-    $user->save();
 
     return response()->json(['status' => true, 'message' => 'Password has been reset successfully'], 200);
 }
@@ -173,54 +145,7 @@ class AuthController extends Controller
         return response()->json(['message' => 'Account deleted successfully'], 200);
     }
 
-    public function verifyTwoFactor(Request $request)
-    {
-        $request->validate([
-            'email' => 'required|email|exists:users,email',
-            'code'  => 'required|string',
-        ]);
 
-        $user = User::where('email', $request->email)->first();
-
-        if (!$user->two_factor_code || $request->code != $user->two_factor_code) {
-            return response()->json(['status' => false, 'message' => 'Invalid verification code'], 401);
-        }
-
-        if (now()->isAfter($user->two_factor_expires_at)) {
-            return response()->json(['status' => false, 'message' => 'Verification code has expired'], 401);
-        }
-
-        $user->resetTwoFactorCode();
-
-        $token = $user->createToken('auth_token', ['*'])->plainTextToken;
-
-        return response()->json([
-            'status'       => true,
-            'access_token' => $token,
-            'user'         => $user,
-        ], 200);
-    }
-
-    public function resendTwoFactor(Request $request)
-    {
-        $request->validate([
-            'email' => 'required|email|exists:users,email',
-        ]);
-
-        $user = User::where('email', $request->email)->first();
-
-        if (!$user->two_factor_enabled) {
-            return response()->json(['status' => false, 'message' => '2FA is not enabled for this account'], 400);
-        }
-
-        $user->generateTwoFactorCode();
-        $user->notify(new TwoFactorCodeNotification((string) $user->two_factor_code));
-
-        return response()->json([
-            'status'  => true,
-            'message' => 'A new verification code has been sent to your email',
-        ], 200);
-    }
 
     public function redirectToGoogle()
 {
