@@ -21,9 +21,6 @@ class User extends Authenticatable
         'role',
         'is_active',
         'email_verified_at',
-        'two_factor_code',
-        'two_factor_expires_at',
-        'two_factor_enabled',
         'reinitialized_password',
         'password_changed_at',
     ];
@@ -32,9 +29,7 @@ class User extends Authenticatable
 
     protected $hidden = [
         'password',
-        'remember_token',
-        'two_factor_code',
-    ];
+        'remember_token',  ];
 
     protected function casts(): array
     {
@@ -42,9 +37,7 @@ class User extends Authenticatable
             'email_verified_at'   => 'datetime',
             'password'            => 'hashed',
             'is_active'           => 'boolean',
-            'two_factor_enabled'  => 'boolean',
             'reinitialized_password' => 'boolean',
-            'two_factor_expires_at'  => 'datetime',
             'password_changed_at'    => 'datetime',
         ];
     }
@@ -72,21 +65,5 @@ class User extends Authenticatable
     public function researcher()
     {
         return $this->hasOne(Researcher::class);
-    }
-
-    public function generateTwoFactorCode(): void
-    {
-        $this->timestamps = false;
-        $this->two_factor_code = rand(100000, 999999);
-        $this->two_factor_expires_at = now()->addMinutes(10);
-        $this->save();
-    }
-
-    public function resetTwoFactorCode(): void
-    {
-        $this->timestamps = false;
-        $this->two_factor_code = null;
-        $this->two_factor_expires_at = null;
-        $this->save();
     }
 }

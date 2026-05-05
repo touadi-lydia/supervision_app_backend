@@ -20,9 +20,6 @@ use App\Http\Controllers\LaboDirectorAnalyticsController;
 Route::post('/login',                  [AuthController::class, 'login']);
 Route::post('/forgot-password',        [AuthController::class, 'forgotPassword']);
 Route::post('/reset-password',         [AuthController::class, 'resetPassword']);
-Route::post('/verify-forgot-password', [AuthController::class, 'verifyForgotPasswordOtp']);
-Route::post('/verify-2fa',             [AuthController::class, 'verifyTwoFactor']);
-Route::post('/resend-2fa',             [AuthController::class, 'resendTwoFactor']);
 
 //? landing page 
 
