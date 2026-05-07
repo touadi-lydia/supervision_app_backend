@@ -138,57 +138,49 @@ class ResearcherController extends Controller
             $changedFields[] = 'Account Status';
         }
 
-        // Update user table
-        $userData = array_filter([
+        // Update user table — no array_filter, use explicit isset checks
+        $userData = [
             'first_name' => $request->first_name,
             'last_name'  => $request->last_name,
             'email'      => $request->email,
             'phone'      => $request->phone,
             'role'       => $request->role,
-        ]);
-
-        if ($request->has('is_active')) {
-            $userData['is_active'] = filter_var($request->is_active, FILTER_VALIDATE_BOOLEAN);
-        }
+            'is_active'  => filter_var($request->is_active, FILTER_VALIDATE_BOOLEAN),
+        ];
 
         $user->update($userData);
 
-        // Update researcher table
-        if ($user->researcher) {
-            $researcherWatchFields = ['degree', 'research_grade', 'original_institution', 'team', 'hindex'];
-            foreach ($researcherWatchFields as $field) {
-                if ($request->has($field) && $request->$field != $user->researcher->$field) {
-                    $changedFields[] = ucfirst(str_replace('_', ' ', $field));
-                }
-            }
+        // Update researcher table if exists
+        // Update researcher table if exists
+if ($user->researcher) {
+    // Capture old values BEFORE update
+    $oldResearcher = $user->researcher->only(['degree', 'research_grade', 'original_institution', 'team', 'hindex']);
 
-            $researcherData = array_filter([
-                'full_name'            => $user->first_name . ' ' . $user->last_name,
-                'email'                => $request->email,
-                'phone'                => $request->phone,
-                'degree'               => $request->degree,
-                'research_grade'       => $request->research_grade,
-                'role'                 => $request->researcher_status,
-                'original_institution' => $request->original_institution,
-                'url_dblp'             => $request->url_dblp,
-                'url_google_scholar'   => $request->url_google_scholar,
-                'url_researchgate'     => $request->url_researchgate,
-                'url_personal'         => $request->url_personal,
-            ]);
+    $user->researcher->update([
+        'full_name'            => $request->first_name . ' ' . $request->last_name,
+        'email'                => $request->email,
+        'phone'                => $request->phone,
+        'degree'               => $request->degree,
+        'research_grade'       => $request->research_grade,
+        'role'                 => $request->researcher_status,
+        'original_institution' => $request->original_institution,
+        'hindex'               => $request->hindex,
+        'team'                 => $request->team,
+        'url_dblp'             => $request->url_dblp,
+        'url_google_scholar'   => $request->url_google_scholar,
+        'url_researchgate'     => $request->url_researchgate,
+        'url_personal'         => $request->url_personal,
+        'status'               => filter_var($request->is_active, FILTER_VALIDATE_BOOLEAN) ? 'active' : 'inactive',
+    ]);
 
-            if ($request->has('team')) {
-                $researcherData['team'] = $request->team;
-            }
-            if ($request->has('hindex')) {
-                $researcherData['hindex'] = $request->hindex;
-            }
-            if ($request->has('is_active')) {
-                $isActive = filter_var($request->is_active, FILTER_VALIDATE_BOOLEAN);
-                $researcherData['status'] = $isActive ? 'active' : 'inactive';
-            }
-
-            $user->researcher->update($researcherData);
+    // Compare against old values
+    $researcherWatchFields = ['degree', 'research_grade', 'original_institution', 'team', 'hindex'];
+    foreach ($researcherWatchFields as $field) {
+        if ($request->has($field) && $request->$field != $oldResearcher[$field]) {
+            $changedFields[] = ucfirst(str_replace('_', ' ', $field));
         }
+    }
+}
 
         DB::commit();
 
