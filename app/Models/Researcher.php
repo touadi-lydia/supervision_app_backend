@@ -48,6 +48,14 @@ class Researcher extends Model
     {
         return $this->hasMany(ProjectSupervision::class, 'supervisor2_id', 'researcher_id');
     }
+    public function supervisedResearch1()
+    {
+        return $this->hasMany(ResearchSupervision::class, 'supervisor1_id', 'researcher_id');
+    }
+    public function supervisedResearch2()
+    {
+        return $this->hasMany(ResearchSupervision::class, 'supervisor2_id', 'researcher_id');
+    }
 
     public function previousResearches(){
     return $this->belongsToMany(

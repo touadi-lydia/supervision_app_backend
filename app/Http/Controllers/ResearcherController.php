@@ -9,7 +9,8 @@ use App\Http\Resources\ResearcherResource;
 use App\Http\Resources\SingleResearcherResource; 
 use App\Http\Requests\UpdateUserResearcherRequest;
 use App\Http\Requests\AddUserResearcherRequest;
-use Illuminate\Support\Facades\DB;
+use App\Http\Requests\AdminUpdateResearcherRequest;
+use Illuminate\Support\Facades\DB;  
 use Illuminate\Support\Facades\Hash;
 
 class ResearcherController extends Controller
@@ -122,22 +123,92 @@ class ResearcherController extends Controller
      public function update(UpdateUserResearcherRequest $request, $id) {
         try {
             DB::beginTransaction();
-            $user = User::findOrFail($id);
+                    $user = User::findOrFail($id);
 
-            // Step 1 - update user table
-            $userData = array_filter([
-                'first_name' => $request->first_name,
-                'last_name'  => $request->last_name,
-                'email'      => $request->email,
-                'phone'      => $request->phone,
-                'role'       => $request->role,
+        $userData = [
+            'first_name' => $request->first_name,
+            'last_name'  => $request->last_name,
+            'email'      => $request->email,
+            'phone'      => $request->phone,
+            'role'       => $request->role,
+            'is_active'  => filter_var($request->is_active, FILTER_VALIDATE_BOOLEAN),
+        ];
+
+        // only admin can update password
+        if ($request->user()->role === 'admin' && $request->filled('password')) {
+            $userData['password'] = Hash::make($request->password);}
+            // Step 3 - update
+            $user->update($userData);
+            // Step 2 - update researcher table
+            if ($user->researcher) {
+
+                $researcherData = array_filter([
+                'full_name'            => $user->first_name . ' ' . $user->last_name,
+                'email'                => $request->email,
+                'phone'                => $request->phone,
+                'degree'               => $request->degree,
+                'research_grade'       => $request->research_grade,
+                'role'                 => $request->researcher_status,
+                'original_institution' => $request->original_institution,
+                'url_dblp'             => $request->url_dblp,
+                'url_google_scholar'   => $request->url_google_scholar,
+                'url_researchgate'     => $request->url_researchgate,
+                'url_personal'         => $request->url_personal,
             ]);
 
-            // Step 2 - handle is_active separately
-            if ($request->has('is_active')) {
-                $userData['is_active'] = filter_var($request->is_active, FILTER_VALIDATE_BOOLEAN);
+            // handle separately
+            if ($request->has('team')) {
+                $researcherData['team'] = $request->team;
             }
 
+            if ($request->has('hindex')) {
+                $researcherData['hindex'] = $request->hindex;
+            }
+
+            if ($request->has('is_active')) {
+                $isActive = filter_var($request->is_active, FILTER_VALIDATE_BOOLEAN);
+                $researcherData['status'] = $isActive ? 'active' : 'inactive';
+            }
+
+            $user->researcher->update($researcherData);
+            }
+            
+            DB::commit();
+
+            return response()->json([
+                'status'  => 'success',
+                'message' => 'User updated successfully.',
+                'data'    => new SingleResearcherResource($user->load('researcher')),
+            ], 200);
+
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return response()->json([
+                'status'  => 'error',
+                'message' => 'Something went wrong.',
+                'errors'  => $e->getMessage(),
+            ], 500);
+        }
+    }
+
+     public function adminupdate(UpdateUserResearcherRequest $request, $id) {
+        try {
+            DB::beginTransaction();
+        $user = User::findOrFail($id);
+
+        $userData = [
+            'first_name' => $request->first_name,
+            'last_name'  => $request->last_name,
+            'email'      => $request->email,
+            'phone'      => $request->phone,
+            'role'       => $request->role,
+            'is_active'  => filter_var($request->is_active, FILTER_VALIDATE_BOOLEAN),
+        ];
+
+        // only admin can update password
+        if ($request->user()->role === 'admin' && $request->filled('password')) {
+            $userData['password'] = Hash::make($request->password);
+        }
             // Step 3 - update
             $user->update($userData);
 
@@ -175,8 +246,6 @@ class ResearcherController extends Controller
             $user->researcher->update($researcherData);
 
 
-
-
             }
             
             DB::commit();
@@ -196,5 +265,6 @@ class ResearcherController extends Controller
             ], 500);
         }
     }
+
 
 }

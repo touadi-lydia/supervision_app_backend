@@ -23,6 +23,7 @@ class UpdateUserResearcherRequest extends FormRequest
             'role'       => 'required|in:supervisor,labo_director,labo_assistant,admin',
             'phone'      => 'required|string|max:20',
             'is_active'  => 'required|boolean',
+            'password'=>'nullable|string',
 
             // Researcher fields
             'degree'              => 'nullable|string',

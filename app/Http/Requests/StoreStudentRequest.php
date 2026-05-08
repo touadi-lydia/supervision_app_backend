@@ -43,8 +43,7 @@ class StoreStudentRequest extends FormRequest
             $levelsWithoutSpeciality = ['1CP', '2CP', '1CS'];
 
             if (
-                in_array($this->level, $levelsWithoutSpeciality) &&
-                !empty($this->speciality)
+                in_array($this->level, $levelsWithoutSpeciality) && $this->speciality !== null
             ) {
                 $validator->errors()->add(
                     'speciality',

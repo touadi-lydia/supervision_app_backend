@@ -4,6 +4,8 @@ namespace Database\Seeders;
 
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
+use App\Models\Researcher;
+use Illuminate\Support\Facades\Hash;
 
 class UpdateResearchersSeeder extends Seeder
 {
@@ -13,8 +15,8 @@ class UpdateResearchersSeeder extends Seeder
     public function run(): void
 {
     $data = [
-    ['last' => 'ARTABAZ', 'first' => 'Saliha', 'email' => 's_artabaz@esi.dz', 'degree' => 'Master', 'institution' => 'Mauritanie', 'role' => 'teacher_researcher'],
-    ['last' => 'BOUKHEDIMI', 'first' => 'Sohila', 'email' => 's_boukhedimi@esi.dz', 'degree' => 'Master', 'institution' => 'Univ-Tébessa', 'role' => 'teacher_researcher'],
+    ['last' => 'ARTABAZ', 'first' => 'Saliha', 'email' => 's_artabaz@esi.dz', 'degree' => 'Master', 'institution' => 'ESI', 'role' => 'teacher_researcher'],
+    ['last' => 'BOUKHEDIMI', 'first' => 'Sohila', 'email' => 's_boukhedimi@esi.dz', 'degree' => 'Master', 'institution' => 'ESI', 'role' => 'teacher_researcher'],
     ['last' => 'BALLA', 'first' => 'Amar', 'email' => 'a_balla@esi.dz', 'degree' => "Docterat d'Etat", 'institution' => 'ESI', 'role' => 'teacher_researcher'],
     ['last' => 'BOUSAHA', 'first' => 'Rima', 'email' => 'r_bousaha@esi.dz', 'degree' => 'Doctorat', 'institution' => 'ESI', 'role' => 'teacher_researcher'],
     ['last' => 'BENATCHBA', 'first' => 'Karima', 'email' => 'k_benatchba@esi.dz', 'degree' => "Docterat d'Etat", 'institution' => 'ESI', 'role' => 'teacher_researcher'],
@@ -44,20 +46,18 @@ class UpdateResearchersSeeder extends Seeder
     ['last' => 'KOUDIL', 'first' => 'Mouloud', 'email' => 'm_koudil@esi.dz', 'degree' => "Docterat d'Etat", 'institution' => 'ESI', 'role' => 'teacher_researcher'],
     ['last' => 'MAHIOU', 'first' => 'Ramdane', 'email' => 'r_mahiou@esi.dz', 'degree' => 'Doctorat', 'institution' => 'ESI', 'role' => 'teacher_researcher'],
     ['last' => 'MAOUCHE', 'first' => 'Hanane', 'email' => 'eh_maouche@esi.dz', 'degree' => 'Ing/Master', 'institution' => 'ESI', 'role' => 'phd_student'],
-    ['last' => 'MOUMENI', 'first' => 'Chadia', 'email' => 'c_moumeni@esi.dz', 'degree' => 'Master', 'institution' => 'Univ-Tébessa', 'role' => 'phd_student'],
+    ['last' => 'MOUMENI', 'first' => 'Chadia', 'email' => 'c_moumeni@esi.dz', 'degree' => 'Master', 'institution' => 'ESI', 'role' => 'phd_student'],
     ['last' => 'NADER', 'first' => 'Fahima', 'email' => 'f_nader@esi.dz', 'degree' => "Docterat d'Etat", 'institution' => 'ESI', 'role' => 'teacher_researcher'],
-    ['last' => 'NADJEH', 'first' => 'Nibel', 'email' => 'n_nadjeh@esi.dz', 'degree' => 'Master', 'institution' => 'Univ-Boumerdes', 'role' => 'phd_student'],
-    ['last' => 'NAEM', 'first' => 'Mohammed Sharief Abdelrahman', 'email' => 'm_naem@esi.dz', 'degree' => 'Master', 'institution' => 'Sudan', 'role' => 'phd_student'],
+    ['last' => 'NADJEH', 'first' => 'Nibel', 'email' => 'n_nadjeh@esi.dz', 'degree' => 'Master', 'institution' => 'ESI', 'role' => 'phd_student'],
+    ['last' => 'NAEM', 'first' => 'Mohammed Sharief Abdelrahman', 'email' => 'm_naem@esi.dz', 'degree' => 'Master', 'institution' => 'ESI', 'role' => 'phd_student'],
     ['last' => 'ABDELAOUI', 'first' => 'sabrina', 'email' => 's_abdelaoui@esi.dz', 'degree' => 'Doctorat', 'institution' => 'ESI', 'role' => 'teacher_researcher'],
     ['last' => 'BELAHRECHE', 'first' => 'hakim', 'email' => 'h_belahreche@esi.dz', 'degree' => 'Doctorat', 'institution' => 'ESI', 'role' => 'teacher_researcher'],
-    ['last' => 'KHELOUAT', 'first' => 'Boualem', 'email' => 'b_khelouat@esi.dz', 'degree' => 'Master', 'institution' => 'USTHB', 'role' => 'teacher_researcher'],
+    ['last' => 'KHELOUAT', 'first' => 'Boualem', 'email' => 'b_khelouat@esi.dz', 'degree' => 'Master', 'institution' => 'ESI', 'role' => 'teacher_researcher'],
     ['last' => 'SADEG', 'first' => 'Souhila', 'email' => 's_sadeg@esi.dz', 'degree' => 'Ing/Master', 'institution' => 'ESI', 'role' => 'teacher_researcher']
 ];
     
         // step 1 : get all the researchers
-    $researchers = Researcher::with('user')
-        ->orderBy('id')
-        ->get();
+    $researchers = Researcher::with('user')->orderBy('researcher_id') ->get();
 
     $count = min($researchers->count(), count($data));
 
@@ -69,6 +69,8 @@ class UpdateResearchersSeeder extends Seeder
         $firstName = $item['first'];
         $lastName  = $item['last'];
         $fullName  = trim($lastName . ' ' . $firstName);
+        $oldEmail = $researcher->email;
+        $newEmail = $item['email'];
 
         // username logic
         $username = strtolower(str_replace([' ', '-'], '_', $lastName)). '_' . strtolower(str_replace([' ', '-'], '_', $firstName));
@@ -93,6 +95,8 @@ class UpdateResearchersSeeder extends Seeder
                 'updated_at' => now(),
             ]);
         }
+         $this->command->info("  [#" . ($i + 1) . "] {$fullName}: {$oldEmail} → {$newEmail}");
     }
+     $this->command->info("\n✔ Done. {$count} researcher(s) updated.");
 }
 }
