@@ -20,9 +20,6 @@ use App\Http\Controllers\LaboDirectorAnalyticsController;
 Route::post('/login',                  [AuthController::class, 'login']);
 Route::post('/forgot-password',        [AuthController::class, 'forgotPassword']);
 Route::post('/reset-password',         [AuthController::class, 'resetPassword']);
-Route::post('/verify-forgot-password', [AuthController::class, 'verifyForgotPasswordOtp']);
-Route::post('/verify-2fa',             [AuthController::class, 'verifyTwoFactor']);
-Route::post('/resend-2fa',             [AuthController::class, 'resendTwoFactor']);
 
 //? landing page 
 
@@ -94,26 +91,26 @@ Route::middleware('auth:sanctum')->group(function () {
    Route::middleware(['auth:sanctum', 'role:supervisor'])->group(function () {
 
     // Project supervisions - only mine
-    Route::get('/my/projectsupervisions/filter-options',  [ProjectSupervisionController::class, 'filterOptions']);
-    Route::get('/my/researchsupervisions/filter-options', [ResearchSupervisionController::class, 'filterOptions']);
-    Route::get('/my/projectsupervisions/getresearchers',  [ProjectSupervisionController::class, 'sendResearchers']);
-    Route::get('/my/projectsupervisions/getstudents',     [ProjectSupervisionController::class, 'sendStudents']);
-    Route::get('/my/researchsupervisions/getresearchers-phd',  [ResearchSupervisionController::class, 'sendResearchersAndPhdStudents']);
+    Route::get('/my/projectsupervisions/filter-options',  [ProjectSupervisionController::class, 'filterOptions']); 
+    Route::get('/my/researchsupervisions/filter-options', [ResearchSupervisionController::class, 'filterOptions']); 
+    Route::get('/my/projectsupervisions/getresearchers',  [ProjectSupervisionController::class, 'sendResearchers']); 
+    Route::get('/my/projectsupervisions/getstudents',     [ProjectSupervisionController::class, 'sendStudents']); 
+    Route::get('/my/researchsupervisions/getresearchers-phd',  [ResearchSupervisionController::class, 'sendResearchersAndPhdStudents']); 
 
-    Route::get('/my/projectsupervisions',          [ProjectSupervisionController::class, 'myIndex']);
-    Route::get('/my/projectsupervisions/{id}',     [ProjectSupervisionController::class, 'show']);
+    Route::get('/my/projectsupervisions',          [ProjectSupervisionController::class, 'myIndex']); 
+    Route::get('/my/projectsupervisions/{id}',     [ProjectSupervisionController::class, 'show']); 
     Route::put('/my/projectsupervisions/{id}',     [ProjectSupervisionController::class, 'myupdate']);
     Route::post('/my/projectsupervisions',         [ProjectSupervisionController::class, 'mystore']);
 
     // Research supervisions - only mine
-    Route::get('/my/researchsupervisions',         [ResearchSupervisionController::class, 'myIndex']);
-    Route::get('/my/researchsupervisions/{id}',    [ResearchSupervisionController::class, 'show']);
-    Route::put('/my/researchsupervisions/{id}',    [ResearchSupervisionController::class, 'myupdate']);
+    Route::get('/my/researchsupervisions',         [ResearchSupervisionController::class, 'myIndex']); 
+    Route::get('/my/researchsupervisions/{id}',    [ResearchSupervisionController::class, 'show']); 
+    Route::put('/my/researchsupervisions/{id}',    [ResearchSupervisionController::class, 'myupdate']); 
     Route::post('/my/researchsupervisions',        [ResearchSupervisionController::class, 'mystore']);
 
     // supervisors can view edit add students 
     Route::get('/my/students',[StudentController::class,'index']);
-    Route::get('/my/students/getstudents',[StudentController::class,'sendStudents']);
+    Route::get('/my/students/getstudents',[StudentController::class,'sendStudents']); 
     Route::get('/my/students/{id}',[StudentController::class,'sendStudent'])->where('id', '.*'); // allows slashes in the id 
     Route::put('/my/students/{id}',[StudentController::class,'update'])->where('id', '.*'); // allows slashes in the id 
     Route::post('/my/students',[StudentController::class, 'store']);
@@ -121,10 +118,13 @@ Route::middleware('auth:sanctum')->group(function () {
     });
  
     // ── Admin only (create/delete users) ───────────────────────────────────
-    Route::middleware('role:admin')->group(function () {
-        Route::post('/create-user',        [AuthController::class, 'createUser']); // i did this api 
-        Route::delete('/admin/users/{id}', [UserController::class, 'destroy']);
-    });
+Route::middleware(['auth:sanctum', 'role:admin'])->group(function () {
+    Route::post('/create-user',        [AuthController::class, 'createUser']);
+    Route::get('/admin/users',         [UserController::class, 'index']);
+    Route::get('/admin/users/{id}',    [UserController::class, 'show']);
+    Route::put('/admin/users/{id}',    [UserController::class, 'update']);
+    Route::delete('/admin/users/{id}', [UserController::class, 'destroy']);
+});
 
     // ── Labo Director only ─────────────────────────────────────────────────
     Route::middleware(['auth:sanctum', 'role:admin,labo_director'])->group(function () {

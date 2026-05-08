@@ -8,6 +8,9 @@ use App\Http\Resources\SingleResearchSupervisionResource;
 use App\Models\ResearchSupervision;
 use App\Models\Researcher;
 use App\Http\Requests\StoreResearchSupervisionRequest;
+use App\Notifications\SupervisionCreatedNotification;
+use App\Notifications\SupervisionUpdatedNotification;
+use App\Models\User;
 
 class ResearchsupervisionController extends Controller
 {
@@ -98,7 +101,7 @@ class ResearchsupervisionController extends Controller
     });
     }
 
-    $$exportsupervisions=$query->latest()->get();
+    $exportsupervisions=$query->latest()->get();
     $supervisions = $query->latest()->paginate(10);
 
     return response()->json([
@@ -187,9 +190,11 @@ class ResearchsupervisionController extends Controller
     }
 
     public function store(StoreResearchSupervisionRequest $request)
-    { 
+{
     try {
         $supervision = ResearchSupervision::create($request->validated());
+
+        $this->notifySupervisors($supervision, 'created');
 
         return response()->json([
             'status'  => 'success',
@@ -204,14 +209,16 @@ class ResearchsupervisionController extends Controller
             'errors'  => $e->getMessage(),
         ], 500);
     }
-
-    }
+}
     
-    public function update(StoreResearchSupervisionRequest $request,$id)
-    { 
+    public function update(StoreResearchSupervisionRequest $request, $id)
+{
     try {
         $supervision = ResearchSupervision::findOrFail($id);
         $supervision->update($request->validated());
+
+        $this->notifySupervisors($supervision, 'updated');
+
         return response()->json([
             'status'  => 'success',
             'message' => 'Supervision updated successfully.',
@@ -225,26 +232,24 @@ class ResearchsupervisionController extends Controller
             'errors'  => $e->getMessage(),
         ], 500);
     }
-    
-    }
+}
 
     //? the resesrchers functions 
     public function mystore(StoreResearchSupervisionRequest $request)
-    { 
+{
     try {
         $researcherid = $request->user()->researcher->researcher_id;
-        if ( $request->supervisor1_id!==$researcherid && $request->supervisor2_id!==$researcherid )
-            {
-                return response()->json([
+        if ($request->supervisor1_id !== $researcherid && $request->supervisor2_id !== $researcherid) {
+            return response()->json([
                 'status'  => 'error',
                 'message' => 'Validation failed.',
-                'errors'  => [
-                'supervisor' => ['You can only add supervisions where you remain a supervisor or co-supervisor.']
-                ]
-             ], 403);
-             }
+                'errors'  => ['supervisor' => ['You can only add supervisions where you remain a supervisor or co-supervisor.']],
+            ], 403);
+        }
 
         $supervision = ResearchSupervision::create($request->validated());
+
+        $this->notifySupervisors($supervision, 'created');
 
         return response()->json([
             'status'  => 'success',
@@ -259,28 +264,28 @@ class ResearchsupervisionController extends Controller
             'errors'  => $e->getMessage(),
         ], 500);
     }
-
-    }
+}
     
-    public function myupdate(StoreResearchSupervisionRequest $request,$id)
-    { 
+    public function myupdate(StoreResearchSupervisionRequest $request, $id)
+{
     try {
         $newSupervisor1 = $request->supervisor1_id;
         $newSupervisor2 = $request->supervisor2_id;
         $researcherid = $request->user()->researcher->researcher_id;
-        if ( $newSupervisor1!==$researcherid && $newSupervisor2!==$researcherid )
-            {
-                return response()->json([
+
+        if ($newSupervisor1 !== $researcherid && $newSupervisor2 !== $researcherid) {
+            return response()->json([
                 'status'  => 'error',
                 'message' => 'Validation failed.',
-                'errors'  => [
-                'supervisor' => ['You can only edit supervisions where you remain a supervisor or co-supervisor.']
-                ]
-             ], 403);
-             }
+                'errors'  => ['supervisor' => ['You can only edit supervisions where you remain a supervisor or co-supervisor.']],
+            ], 403);
+        }
 
-            $supervision = ResearchSupervision::findOrFail($id);
-            $supervision->update($request->validated());
+        $supervision = ResearchSupervision::findOrFail($id);
+        $supervision->update($request->validated());
+
+        $this->notifySupervisors($supervision, 'updated');
+
         return response()->json([
             'status'  => 'success',
             'message' => 'Supervision updated successfully.',
@@ -294,15 +299,29 @@ class ResearchsupervisionController extends Controller
             'errors'  => $e->getMessage(),
         ], 500);
     }
-    
+}
+
+    private function notifySupervisors(ResearchSupervision $supervision, string $action): void
+{
+    $supervisorIds = array_filter([
+        $supervision->supervisor1_id,
+        $supervision->supervisor2_id,
+    ]);
+
+    $researchers = Researcher::whereIn('researcher_id', $supervisorIds)
+        ->whereNotNull('user_id')
+        ->with('user')
+        ->get();
+
+    foreach ($researchers as $researcher) {
+        if ($researcher->user) {
+            $notification = $action === 'created'
+                ? new SupervisionCreatedNotification($supervision, 'research')
+                : new SupervisionUpdatedNotification($supervision, 'research');
+
+            $researcher->user->notify($notification);
+        }
     }
-
-        
-
-
-
-
-
-    
+}
 
 }
