@@ -15,19 +15,20 @@ class SupervisionCreatedNotification extends Notification
     }
 
     public function toMail(object $notifiable): MailMessage
-    {
-        $subject = $this->type === 'project'
-            ? 'New Project Supervision Assigned to You'
-            : 'New Research Supervision Assigned to You';
+{
+    $subject = $this->type === 'project'
+        ? 'New Project Supervision Assigned to You'
+        : 'New Research Supervision Assigned to You';
 
-        return (new MailMessage)
-            ->subject($subject)
-            ->greeting('Hello ' . $notifiable->first_name . ',')
-            ->line('A new supervision has been assigned to you.')
-            ->line('**Title:** ' . ($this->supervision->title ?? 'N/A'))
-            ->line('**Theme:** ' . ($this->supervision->theme ?? 'N/A'))
-            ->line('**Start Date:** ' . ($this->supervision->start_date ?? 'N/A'))
-            ->line('**Status:** ' . ($this->supervision->status ?? 'N/A'))
-            ->line('Please log in to the platform for more details.');
-    }
+    return (new MailMessage)
+        ->subject($subject)
+        ->greeting('Hello ' . $notifiable->first_name . ',')
+        ->line('A new supervision has been assigned to you.')
+        ->line('**Title:** ' . ($this->supervision->title ?? 'N/A'))
+        ->line('**Theme:** ' . ($this->supervision->theme ?? 'N/A'))
+        ->line('**Start Date:** ' . ($this->supervision->start_date ?? 'N/A'))
+        ->line('**Status:** ' . ($this->supervision->status ?? 'N/A'))
+        ->line('Please log in to the platform for more details.')
+        ->salutation('Regards, Supervision App Team');
+}
 }
