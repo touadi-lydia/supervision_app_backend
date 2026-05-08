@@ -118,10 +118,13 @@ Route::middleware('auth:sanctum')->group(function () {
     });
  
     // ── Admin only (create/delete users) ───────────────────────────────────
-    Route::middleware('role:admin')->group(function () {
-        Route::post('/create-user',        [AuthController::class, 'createUser']); // i did this api 
-        Route::delete('/admin/users/{id}', [UserController::class, 'destroy']);
-    });
+Route::middleware(['auth:sanctum', 'role:admin'])->group(function () {
+    Route::post('/create-user',        [AuthController::class, 'createUser']);
+    Route::get('/admin/users',         [UserController::class, 'index']);
+    Route::get('/admin/users/{id}',    [UserController::class, 'show']);
+    Route::put('/admin/users/{id}',    [UserController::class, 'update']);
+    Route::delete('/admin/users/{id}', [UserController::class, 'destroy']);
+});
 
     // ── Labo Director only ─────────────────────────────────────────────────
     Route::middleware('role:labo_director')->group(function () {
