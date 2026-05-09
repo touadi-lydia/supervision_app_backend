@@ -159,6 +159,8 @@ class AuthController extends Controller
 
 public function handleGoogleCallback()
 {
+    $frontendUrl = env('FRONTEND_URL', 'http://localhost:5173');
+
     try {
         $googleUser = \Laravel\Socialite\Facades\Socialite::driver('google')
             ->stateless()
@@ -167,33 +169,20 @@ public function handleGoogleCallback()
         $user = User::where('email', $googleUser->getEmail())->first();
 
         if (!$user) {
-            return response()->json([
-                'status'  => false,
-                'message' => 'No account found with this Google email. Please contact your administrator.',
-            ], 404);
+            return redirect("{$frontendUrl}/auth/callback?error=no_account");
         }
 
         if (!$user->is_active) {
-            return response()->json([
-                'status'  => false,
-                'message' => 'Your account is inactive.',
-            ], 403);
+            return redirect("{$frontendUrl}/auth/callback?error=inactive");
         }
 
         $token = $user->createToken('auth_token', ['*'])->plainTextToken;
+        $encodedUser = urlencode(json_encode($user));
 
-        return response()->json([
-            'status'       => true,
-            'access_token' => $token,
-            'user'         => $user,
-        ], 200);
+        return redirect("{$frontendUrl}/auth/callback?token={$token}&user={$encodedUser}");
 
     } catch (\Exception $e) {
-        return response()->json([
-            'status'  => false,
-            'message' => 'Google authentication failed',
-            'error'   => $e->getMessage(),
-        ], 500);
+        return redirect("{$frontendUrl}/auth/callback?error=google_failed");
     }
 }
 }
