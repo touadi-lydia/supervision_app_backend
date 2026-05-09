@@ -74,7 +74,7 @@ class ResearcherController extends Controller
             'first_name' => $request->first_name,
             'last_name'  => $request->last_name,
             'email'      => $request->email,
-            'password'   => Hash::make($request->researcher_id),
+            'password'   => Hash::make('password'),
             'role'       => $request->role,
             'phone'      => $request->phone,
             'username'   => $request->last_name.'_'.$request->last_name,
@@ -192,6 +192,8 @@ class ResearcherController extends Controller
         }
     }
 
+
+    /*
      public function adminupdate(UpdateUserResearcherRequest $request, $id) {
         try {
             DB::beginTransaction();
@@ -316,3 +318,8 @@ if ($user->researcher) {
 
 
 }
+    
+    */
+
+}
+

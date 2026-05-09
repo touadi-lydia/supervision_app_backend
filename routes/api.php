@@ -88,7 +88,7 @@ Route::middleware('auth:sanctum')->group(function () {
 
 
 //? now the supervisors apis  
-   Route::middleware(['auth:sanctum', 'role:supervisor'])->group(function () {
+   Route::middleware(['auth:sanctum', 'role:supervisor,admin,labo_director,labo_assistant'])->group(function () {
 
     // Project supervisions - only mine
     Route::get('/my/projectsupervisions/filter-options',  [ProjectSupervisionController::class, 'filterOptions']); 
@@ -143,7 +143,7 @@ Route::middleware(['auth:sanctum', 'role:admin'])->group(function () {
      });
       
     // ── Supervisor + Labo Director (researcher dashboard) ─────────────────
-    Route::middleware(['auth:sanctum','role:supervisor,labo_director'])->group(function () {
+    Route::middleware(['auth:sanctum','role:supervisor,labo_director,admin,labo_assistant'])->group(function () {
         Route::get('/researcher/stats',                 [ResearcherDashboardController::class, 'stats']);
         Route::get('/researcher/supervisions',          [ResearcherDashboardController::class, 'supervisions']);
         Route::get('/researcher/supervisions-per-year', [ResearcherDashboardController::class, 'supervisionsPerYear']);
