@@ -9,7 +9,8 @@ use App\Http\Resources\ResearcherResource;
 use App\Http\Resources\SingleResearcherResource; 
 use App\Http\Requests\UpdateUserResearcherRequest;
 use App\Http\Requests\AddUserResearcherRequest;
-use Illuminate\Support\Facades\DB;
+use App\Http\Requests\AdminUpdateResearcherRequest;
+use Illuminate\Support\Facades\DB;  
 use Illuminate\Support\Facades\Hash;
 use App\Notifications\AccountUpdatedNotification;
 use App\Notifications\SupervisionCreatedNotification;
@@ -73,7 +74,7 @@ class ResearcherController extends Controller
             'first_name' => $request->first_name,
             'last_name'  => $request->last_name,
             'email'      => $request->email,
-            'password'   => Hash::make($request->researcher_id),
+            'password'   => Hash::make('password'),
             'role'       => $request->role,
             'phone'      => $request->phone,
             'username'   => $request->last_name.'_'.$request->last_name,
@@ -120,7 +121,8 @@ class ResearcherController extends Controller
     }
 }
 
-    public function update(UpdateUserResearcherRequest $request, $id) {
+
+public function update(UpdateUserResearcherRequest $request, $id) {
     try {
         DB::beginTransaction();
 
@@ -147,40 +149,41 @@ class ResearcherController extends Controller
             'role'       => $request->role,
             'is_active'  => filter_var($request->is_active, FILTER_VALIDATE_BOOLEAN),
         ];
-
+        // only admin can update password
+        if ($request->user()->role === 'admin' && $request->filled('password')) {
+            $userData['password'] = Hash::make($request->password);}
         $user->update($userData);
 
         // Update researcher table if exists
-        // Update researcher table if exists
-if ($user->researcher) {
-    // Capture old values BEFORE update
-    $oldResearcher = $user->researcher->only(['degree', 'research_grade', 'original_institution', 'team', 'hindex']);
+    if ($user->researcher) {
+        // Capture old values BEFORE update
+        $oldResearcher = $user->researcher->only(['degree', 'research_grade', 'original_institution', 'team', 'hindex']);
 
-    $user->researcher->update([
-        'full_name'            => $request->first_name . ' ' . $request->last_name,
-        'email'                => $request->email,
-        'phone'                => $request->phone,
-        'degree'               => $request->degree,
-        'research_grade'       => $request->research_grade,
-        'role'                 => $request->researcher_status,
-        'original_institution' => $request->original_institution,
-        'hindex'               => $request->hindex,
-        'team'                 => $request->team,
-        'url_dblp'             => $request->url_dblp,
-        'url_google_scholar'   => $request->url_google_scholar,
-        'url_researchgate'     => $request->url_researchgate,
-        'url_personal'         => $request->url_personal,
-        'status'               => filter_var($request->is_active, FILTER_VALIDATE_BOOLEAN) ? 'active' : 'inactive',
-    ]);
+        $user->researcher->update([
+            'full_name'            => $request->first_name . ' ' . $request->last_name,
+            'email'                => $request->email,
+            'phone'                => $request->phone,
+            'degree'               => $request->degree,
+            'research_grade'       => $request->research_grade,
+            'role'                 => $request->researcher_status,
+            'original_institution' => $request->original_institution,
+            'hindex'               => $request->hindex,
+            'team'                 => $request->team,
+            'url_dblp'             => $request->url_dblp,
+            'url_google_scholar'   => $request->url_google_scholar,
+            'url_researchgate'     => $request->url_researchgate,
+            'url_personal'         => $request->url_personal,
+            'status'               => filter_var($request->is_active, FILTER_VALIDATE_BOOLEAN) ? 'active' : 'inactive',
+        ]);
 
-    // Compare against old values
-    $researcherWatchFields = ['degree', 'research_grade', 'original_institution', 'team', 'hindex'];
-    foreach ($researcherWatchFields as $field) {
-        if ($request->has($field) && $request->$field != $oldResearcher[$field]) {
-            $changedFields[] = ucfirst(str_replace('_', ' ', $field));
+        // Compare against old values
+        $researcherWatchFields = ['degree', 'research_grade', 'original_institution', 'team', 'hindex'];
+        foreach ($researcherWatchFields as $field) {
+            if ($request->has($field) && $request->$field != $oldResearcher[$field]) {
+                $changedFields[] = ucfirst(str_replace('_', ' ', $field));
+            }
         }
     }
-}
 
         DB::commit();
 
@@ -206,3 +209,4 @@ if ($user->researcher) {
 }
 
 }
+

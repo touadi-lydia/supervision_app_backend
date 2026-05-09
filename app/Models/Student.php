@@ -29,10 +29,10 @@ class Student extends Model
 
     public function student1()
     {
-        return $this->hasMany(ProjectSupervision::class, 'student1_id', 'id');
+        return $this->hasMany(ProjectSupervision::class, 'intern1_id', 'id');
     }
     public function student2()
     {
-        return $this->hasMany(ProjectSupervision::class, 'student2_id', 'id');
+        return $this->hasMany(ProjectSupervision::class, 'intern2_id', 'id');
     }
 }

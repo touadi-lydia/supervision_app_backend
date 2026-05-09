@@ -88,7 +88,7 @@ Route::middleware('auth:sanctum')->group(function () {
 
 
 //? now the supervisors apis  
-   Route::middleware(['auth:sanctum', 'role:supervisor'])->group(function () {
+   Route::middleware(['auth:sanctum', 'role:supervisor,admin,labo_director,labo_assistant'])->group(function () {
 
     // Project supervisions - only mine
     Route::get('/my/projectsupervisions/filter-options',  [ProjectSupervisionController::class, 'filterOptions']); 
@@ -127,23 +127,24 @@ Route::middleware(['auth:sanctum', 'role:admin'])->group(function () {
 });
 
     // ── Labo Director only ─────────────────────────────────────────────────
-    Route::middleware('role:labo_director')->group(function () {
+    Route::middleware(['auth:sanctum', 'role:admin,labo_director'])->group(function () {
         // Dashboard
         Route::get('/dashboard/stats',                 [DashboardController::class, 'stats']);
         Route::get('/dashboard/top-supervisors',       [DashboardController::class, 'topSupervisors']);
         Route::get('/dashboard/recent-interns',        [DashboardController::class, 'recentInterns']);
-        Route::get('/dashboard/supervisions-per-year', [DashboardController::class, 'supervisionsPerYear']);
+        Route::get('/dashboard/supervisions-per-year', [DashboardController::class, 'supervisionsPerYear2']);
 
         // Analytics
         Route::get('/analytics/stats',                 [LaboDirectorAnalyticsController::class, 'stats']);
         Route::get('/analytics/by-status',             [LaboDirectorAnalyticsController::class, 'byStatus']);
+        Route::get('/analytics/by-type',             [LaboDirectorAnalyticsController::class, 'byType']);
         Route::get('/analytics/by-date-range',         [LaboDirectorAnalyticsController::class, 'byDateRange']);
-        Route::get('/analytics/keywords',              [LaboDirectorAnalyticsController::class, 'keywords']);
+        Route::get('/analytics/keywords',              [LaboDirectorAnalyticsController::class, 'keywords']); 
+     });
       
     // ── Supervisor + Labo Director (researcher dashboard) ─────────────────
-    Route::middleware('role:supervisor,labo_director')->group(function () {
+    Route::middleware(['auth:sanctum','role:supervisor,labo_director,admin,labo_assistant'])->group(function () {
         Route::get('/researcher/stats',                 [ResearcherDashboardController::class, 'stats']);
         Route::get('/researcher/supervisions',          [ResearcherDashboardController::class, 'supervisions']);
         Route::get('/researcher/supervisions-per-year', [ResearcherDashboardController::class, 'supervisionsPerYear']);
     });
-});
