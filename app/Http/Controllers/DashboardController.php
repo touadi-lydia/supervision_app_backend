@@ -21,7 +21,7 @@ class DashboardController extends Controller
             ? round((($thisYearCount - $lastYearCount) / $lastYearCount) * 100) : 0;
 
         //? current 
-        $statuses = ['completed', 'in_progress'];
+        $statuses = ['extended', 'in_progress'];
         $supervisions = ProjectSupervision::whereIn('status', $statuses)->get()
             ->filter(function ($s) use ($thisYear) {
                 $startYear = (int) date('Y', strtotime($s->start_date));

@@ -17,10 +17,10 @@ class ResearchsupervisionController extends Controller
    
     public function index(Request $request){
      $query = ResearchSupervision::with([
-            'supervisor1', 
-            'supervisor2', 
-            'researcher1', 
-        ]);  /// make these relations oumba3d 
+            'supervisor1.user', 
+            'supervisor2.user', 
+            'researcher1.user', 
+        ]); 
      //? Filters
 
     $query->when($request->status, fn($q) =>
@@ -67,8 +67,9 @@ class ResearchsupervisionController extends Controller
     $researcherId = $request->user()->researcher->researcher_id;
 
     $query = ResearchSupervision::with([
-        'supervisor1:researcher_id,full_name',
-        'supervisor2:researcher_id,full_name',
+        'supervisor1.user',
+        'supervisor2.user',
+        'researcher1.user',         
     ])->where(function($q) use ($researcherId) {
         $q->where('supervisor1_id', $researcherId)
           ->orWhere('supervisor2_id', $researcherId);

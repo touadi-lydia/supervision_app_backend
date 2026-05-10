@@ -17,8 +17,8 @@ class ProjectsupervisionController extends Controller
 {
   public function index(Request $request){
      $query = ProjectSupervision::with([
-            'supervisor1', 
-            'supervisor2', 
+            'supervisor1.user', 
+            'supervisor2.user', 
             'student1', 
             'student2'
         ]);
@@ -82,8 +82,8 @@ class ProjectsupervisionController extends Controller
     $query = ProjectSupervision::with([
         'student1:id,first_name,last_name',
         'student2:id,first_name,last_name',
-        'supervisor1:researcher_id,full_name',
-        'supervisor2:researcher_id,full_name',
+        'supervisor1.user',
+        'supervisor2.user',
     ])->where(function($q) use ($researcherId) {
         // supervisor OR co-supervisor
         $q->where('supervisor1_id', $researcherId)
@@ -111,7 +111,7 @@ class ProjectsupervisionController extends Controller
     $q->where(function($inner) use ($keywords) {
         foreach ($keywords as $keyword) {
             $inner->orWhere('key_words', 'like', "%{$keyword}%");
-        }  // not tested 
+        }  
     });
     });
 

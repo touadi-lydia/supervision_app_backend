@@ -157,7 +157,7 @@ public function update(UpdateUserResearcherRequest $request, $id) {
         // Update researcher table if exists
     if ($user->researcher) {
         // Capture old values BEFORE update
-        $oldResearcher = $user->researcher->only(['degree', 'research_grade', 'original_institution', 'team', 'hindex']);
+        $oldResearcher = $user->researcher;
 
         $user->researcher->update([
             'full_name'            => $request->first_name . ' ' . $request->last_name,
@@ -177,11 +177,14 @@ public function update(UpdateUserResearcherRequest $request, $id) {
         ]);
 
         // Compare against old values
-        $researcherWatchFields = ['degree', 'research_grade', 'original_institution', 'team', 'hindex'];
+        $researcherWatchFields = ['degree', 'research_grade', 'original_institution', 'team', 'hindex','url_dblp','url_google_scholar','url_researchgate','url_personal','research_grade'];
         foreach ($researcherWatchFields as $field) {
             if ($request->has($field) && $request->$field != $oldResearcher[$field]) {
                 $changedFields[] = ucfirst(str_replace('_', ' ', $field));
             }
+        }
+         if ($request->has('researcher_status') && $request->researcher_status != $oldResearcher->role) {
+            $changedFields[] = ' researcher Status';
         }
     }
 
