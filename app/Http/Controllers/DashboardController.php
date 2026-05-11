@@ -13,14 +13,23 @@ class DashboardController extends Controller
         $thisYear = now()->year;
         $lastYear = $thisYear - 1;
 
+        $activeInYear = fn($s, $year) =>
+        !empty($s->start_date) && !empty($s->real_end_date ?? $s->planned_end_date) &&
+        (int) date('Y', strtotime($s->start_date)) <= $year && $year <= (int) date('Y', strtotime($s->real_end_date ?? $s->planned_end_date));
+
         //? total 
         $total = ProjectSupervision::count() + ResearchSupervision::count();
-        $thisYearCount = ProjectSupervision::whereYear('start_date', $thisYear)->count() + ResearchSupervision::whereYear('start_date', $thisYear)->count();
-        $lastYearCount = ProjectSupervision::whereYear('start_date', $lastYear)->count()+ ResearchSupervision::whereYear('start_date', $lastYear)->count();
-         $vsLastYearTotal    = $lastYearCount > 0
-            ? round((($thisYearCount - $lastYearCount) / $lastYearCount) * 100) : 0;
+        $thisYearCount = ProjectSupervision::get()->filter(fn($s) => $activeInYear($s, $thisYear))->count()
+        + ResearchSupervision::get()->filter(fn($s) => $activeInYear($s, $thisYear))->count();
 
-        //? current 
+        $lastYearCount = ProjectSupervision::get() ->filter(fn($s) => $activeInYear($s, $lastYear))->count()
+        + ResearchSupervision::get()->filter(fn($s) => $activeInYear($s, $lastYear))->count();
+
+        //$thisYearCount = ProjectSupervision::whereYear('start_date', $thisYear)->count() + ResearchSupervision::whereYear('start_date', $thisYear)->count();
+        //$lastYearCount = ProjectSupervision::whereYear('start_date', $lastYear)->count()+ ResearchSupervision::whereYear('start_date', $lastYear)->count();
+         $vsLastYearTotal    = $lastYearCount > 0 ? round((($thisYearCount - $lastYearCount) / $lastYearCount) * 100) : 0;
+
+        //? current  done with the right logic
         $statuses = ['extended', 'in_progress'];
         $supervisions = ProjectSupervision::whereIn('status', $statuses)->get()
             ->filter(function ($s) use ($thisYear) {
@@ -35,9 +44,8 @@ class DashboardController extends Controller
         $startYear = (int) date('Y', strtotime($s->start_date));
         $endDate = $s->real_end_date ?? $s->planned_end_date;
         $endYear = (int) date('Y', strtotime($endDate));
-
-        return $startYear <= $lastYear
-            && $lastYear <= $endYear;
+        return $startYear <= $lastYear && $lastYear <= $endYear;
+        
         });
 
         $rsupervisions = ResearchSupervision::whereIn('status', $statuses)->get()
@@ -54,8 +62,7 @@ class DashboardController extends Controller
         $endDate = $s->real_end_date ?? $s->planned_end_date;
         $endYear = (int) date('Y', strtotime($endDate));
 
-        return $startYear <= $lastYear
-            && $lastYear <= $endYear;
+        return $startYear <= $lastYear && $lastYear <= $endYear;
         });
 
         $current =  $supervisions->count()+$rsupervisions->count();  
@@ -64,21 +71,74 @@ class DashboardController extends Controller
         
         //?completed 
         $completed = ProjectSupervision::where('status', 'completed')->count() + ResearchSupervision::where('status', 'completed')->count();
-        $thisYearCompleted = ProjectSupervision::where('status', 'completed') ->whereYear('start_date', $thisYear)->count() + ResearchSupervision::where('status', 'completed') ->whereYear('start_date', $thisYear)->count(); 
-        $lastYearCompleted = ProjectSupervision::where('status', 'completed') ->whereYear('start_date', $lastYear)->count() + ResearchSupervision::where('status', 'completed') ->whereYear('start_date', $lastYear)->count(); 
-        $vsLastYearCompleted  = $lastYearCompleted > 0
-            ? round((($thisYearCompleted - $lastYearCompleted) / $lastYearCompleted) * 100) : 0;
+       // $thisYearCompleted = ProjectSupervision::where('status', 'completed') ->whereYear('start_date', $thisYear)->count() + ResearchSupervision::where('status', 'completed') ->whereYear('start_date', $thisYear)->count(); 
+        // $lastYearCompleted = ProjectSupervision::where('status', 'completed') ->whereYear('start_date', $lastYear)->count() + ResearchSupervision::where('status', 'completed') ->whereYear('start_date', $lastYear)->count(); 
+      
+        $thisYearCompleted = ProjectSupervision::where('status', 'completed')->get()
+        ->filter(function($s) use ($thisYear) {
+            $startYear = (int) date('Y', strtotime($s->start_date));
+            $endDate   = $s->real_end_date ?? $s->planned_end_date;
+            $endYear   = (int) date('Y', strtotime($endDate));
+            return $startYear <= $thisYear && $thisYear <= $endYear;
+        })->count()
+        + ResearchSupervision::where('status', 'completed')->get()
+        ->filter(function($s) use ($thisYear) {
+            $startYear = (int) date('Y', strtotime($s->start_date));
+            $endDate   = $s->real_end_date ?? $s->planned_end_date;
+            $endYear   = (int) date('Y', strtotime($endDate));
+            return $startYear <= $thisYear && $thisYear <= $endYear;
+        })->count();
+
+    // LAST YEAR COMPLETED
+    $lastYearCompleted = ProjectSupervision::where('status', 'completed')->get()
+        ->filter(function($s) use ($lastYear) {
+            $startYear = (int) date('Y', strtotime($s->start_date));
+            $endDate   = $s->real_end_date ?? $s->planned_end_date;
+            $endYear   = (int) date('Y', strtotime($endDate));
+            return $startYear <= $lastYear && $lastYear <= $endYear;
+        })->count()
+        + ResearchSupervision::where('status', 'completed')->get()
+        ->filter(function($s) use ($lastYear) {
+            $startYear = (int) date('Y', strtotime($s->start_date));
+            $endDate   = $s->real_end_date ?? $s->planned_end_date;
+            $endYear   = (int) date('Y', strtotime($endDate));
+            return $startYear <= $lastYear && $lastYear <= $endYear;
+        })->count();
+
+        $vsLastYearCompleted  = $lastYearCompleted > 0 ? round((($thisYearCompleted - $lastYearCompleted) / $lastYearCompleted) * 100) : 0;
         
         //?defence rate 
         $defenseRate = $total > 0 ? round(($completed / $total) * 100) : 0;
-        $lastYearDefenseRate = $lastYearCount > 0 ? round(($lastYearCompleted / $lastYearCount) * 100): 0; //lastYearCompleted
+        $lastYearDefenseRate = $lastYearCount > 0 ? round(($lastYearCompleted / $lastYearCount) * 100): 0; 
         $vsLastYearDefense  = $lastYearDefenseRate > 0
             ? round((($defenseRate - $lastYearDefenseRate) / $lastYearDefenseRate) * 100) : 0;
-        
-        $totalInterns = Student::count();
-        $lastYearInterns = Student::whereYear('created_at', $lastYear)->count();
-        $vsLastYearInterns  = $lastYearInterns > 0
-            ? round((($totalInterns - $lastYearInterns) / $lastYearInterns) * 100) : 0;
+       
+            //?INTERNS 
+        //$totalInterns = Student::count();
+        //$lastYearInterns = Student::whereYear('created_at', $lastYear)->count();
+        $allInternIds = ProjectSupervision::whereNotNull('intern1_id')->pluck('intern1_id') ->merge(ProjectSupervision::whereNotNull('intern2_id')->pluck('intern2_id'))->unique();
+        $totalInterns = $allInternIds->count();
+
+        // ── LAST YEAR SUPERVISED INTERNS
+        $lastYearInternIds = ProjectSupervision::get()
+            ->filter(fn($s) => $activeInYear($s, $lastYear))
+            ->flatMap(fn($s) => array_filter([
+                $s->intern1_id,
+                $s->intern2_id,
+            ]))->unique();
+
+        $lastYearInterns = $lastYearInternIds->count();
+
+        // ── THIS YEAR SUPERVISED INTERNS 
+        $thisYearInternIds = ProjectSupervision::get()
+            ->filter(fn($s) => $activeInYear($s, $thisYear))
+            ->flatMap(fn($s) => array_filter([
+                $s->intern1_id,
+                $s->intern2_id,
+            ])) ->unique();
+
+        $thisYearInterns = $thisYearInternIds->count();
+        $vsLastYearInterns  = $lastYearInterns > 0 ? round((($thisYearInterns - $lastYearInterns) / $lastYearInterns) * 100) : 0;
         
 
         // bar chart
