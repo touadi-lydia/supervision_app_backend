@@ -209,55 +209,6 @@ class DashboardController extends Controller
         return response()->json($interns);
     }
 
-    public function supervisionsPerYear(Request $request)
-{
-    $type     = $request->query('type', 'pfe');
-    $thisYear = now()->year;
-
-    $byMonth = [];
-    for ($m = 1; $m <= 12; $m++) {
-
-        $firstDay = \Carbon\Carbon::create($thisYear, $m, 1)->startOfMonth()->toDateString();
-        $lastDay  = \Carbon\Carbon::create($thisYear, $m, 1)->endOfMonth()->toDateString();
-
-        if ($type === 'research') {
-            $count = ResearchSupervision::where('start_date', '<=', $lastDay)
-                ->where(function($q) use ($firstDay) {
-                    $q->where(function($inner) use ($firstDay) {
-                        $inner->whereNotNull('real_end_date')
-                              ->where('real_end_date', '>=', $firstDay);
-                    })
-                    ->orWhere(function($inner) use ($firstDay) {
-                        $inner->whereNull('real_end_date')
-                              ->where('planned_end_date', '>=', $firstDay);
-                    });
-                })
-                ->count();
-        } else {
-            $count = ProjectSupervision::where('type', $type)
-                ->where('start_date', '<=', $lastDay)
-                ->where(function($q) use ($firstDay) {
-                    $q->where(function($inner) use ($firstDay) {
-                        $inner->whereNotNull('real_end_date')
-                              ->where('real_end_date', '>=', $firstDay);
-                    })
-                    ->orWhere(function($inner) use ($firstDay) {
-                        $inner->whereNull('real_end_date')
-                              ->where('planned_end_date', '>=', $firstDay);
-                    });
-                })
-                ->count();
-        }
-
-        $byMonth[] = ['month' => $m, 'count' => $count];
-    }
-
-    return response()->json([
-        'success' => true,
-        'data'    => $byMonth,
-    ]);
-}
-
     public function supervisionsPerYear2(Request $request)
 {
     $type = $request->query('type', 'pfe');

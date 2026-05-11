@@ -16,6 +16,23 @@ class LaboDirectorAnalyticsController extends Controller
        $activeInYear = fn($s, $year) =>
         !empty($s->start_date) && !empty($s->real_end_date ?? $s->planned_end_date) &&
         (int) date('Y', strtotime($s->start_date)) <= $year && $year <= (int) date('Y', strtotime($s->real_end_date ?? $s->planned_end_date));
+        
+        $allProjectSupervisions  = ProjectSupervision::get();
+        $allResearchSupervisions = ResearchSupervision::get();
+        $thisYearProjectIds = $allProjectSupervisions
+            ->filter(fn($s) => $activeInYear($s, $thisYear))
+            ->flatMap(fn($s) => array_filter([$s->supervisor1_id, $s->supervisor2_id]))
+            ->unique();
+
+        $thisYearResearchIds = $allResearchSupervisions->filter(fn($s) => $activeInYear($s, $thisYear))
+            ->flatMap(fn($s) => array_filter([$s->supervisor1_id, $s->supervisor2_id]))->unique();
+
+        $lastYearProjectIds = $allProjectSupervisions->filter(fn($s) => $activeInYear($s, $lastYear))
+            ->flatMap(fn($s) => array_filter([$s->supervisor1_id, $s->supervisor2_id]))->unique();
+
+        $lastYearResearchIds = $allResearchSupervisions->filter(fn($s) => $activeInYear($s, $lastYear))
+            ->flatMap(fn($s) => array_filter([$s->supervisor1_id, $s->supervisor2_id]))->unique();
+
 
         //? total 
         $total = ProjectSupervision::count() + ResearchSupervision::count();
@@ -84,7 +101,7 @@ class LaboDirectorAnalyticsController extends Controller
             return $startYear <= $thisYear && $thisYear <= $endYear;
         })->count();
 
-    // LAST YEAR COMPLETED
+    //? LAST YEAR COMPLETED
     $lastYearCompleted = ProjectSupervision::where('status', 'completed')->get()
         ->filter(function($s) use ($lastYear) {
             $startYear = (int) date('Y', strtotime($s->start_date));
@@ -138,34 +155,19 @@ class LaboDirectorAnalyticsController extends Controller
         fn($s) => $activeInYear($s, $lastYear)
     ); })->count();
     
-    $thisYearSupervisors = Researcher::all()->filter(function ($r) use ($thisYear, $activeInYear) {
-    $supervisions = collect()
-        ->merge($r->supervisedProjects1)->merge($r->supervisedProjects2)->merge($r->supervisedResearch1)->merge($r->supervisedResearch2);
-    return $supervisions->contains(
-        fn($s) => $activeInYear($s, $thisYear)
-    );  })->count();
-
-        $vsLastYearSupervisors = $lastYearSupervisors > 0 ? round((($thisYearSupervisors - $lastYearSupervisors) / $lastYearSupervisors) * 100) : 0;
+    $thisYearSupervisors = $thisYearProjectIds->merge($thisYearResearchIds)->unique()->count();
+    $lastYearSupervisors = $lastYearProjectIds->merge($lastYearResearchIds)->unique()->count();
+    $vsLastYearSupervisors = $lastYearSupervisors > 0
+    ? round((($thisYearSupervisors - $lastYearSupervisors) / $lastYearSupervisors) * 100) : 0;
 
         // Active supervisors
-            $activeSupervisors = Researcher::where('status', 'active')->whereYear('created_at', $thisYear)
-            ->where(function ($q) {
-                $q->whereHas('supervisedProjects1')
-                ->orWhereHas('supervisedProjects2')
-                ->orWhereHas('supervisedResearch1')
-                ->orWhereHas('supervisedResearch2');
-            })->count();
+     $activeSupervisors = Researcher::where('status', 'active')
+    ->whereIn('researcher_id', $thisYearProjectIds->merge($thisYearResearchIds)->unique()->toArray())->count();
 
-             $lastYearActive = Researcher::where('status', 'active')->whereYear('created_at', $lastYear)
-            ->where(function ($q) {
-                $q->whereHas('supervisedProjects1')
-                ->orWhereHas('supervisedProjects2')
-                ->orWhereHas('supervisedResearch1')
-                ->orWhereHas('supervisedResearch2');
-            })->count();
+    $lastYearActive = Researcher::where('status', 'active')
+    ->whereIn('researcher_id', $lastYearProjectIds->merge($lastYearResearchIds)->unique()->toArray())->count();
 
-            $vsLastYearActive = $lastYearActive > 0 ? round((($activeSupervisors - $lastYearActive) / $lastYearActive) * 100) : 0;
-
+    $vsLastYearActive = $lastYearActive > 0 ? round((($activeSupervisors - $lastYearActive) / $lastYearActive) * 100) : 0;
      
         return response()->json([  
             'current_supervisions'     => $current,
@@ -222,12 +224,12 @@ class LaboDirectorAnalyticsController extends Controller
     $start = $request->start ?? now()->toDateString();
     $end   = $request->end ?? now()->toDateString();
 
-    $projects = ProjectSupervision::where('start_date', '>=', $start)
-        ->whereRaw('COALESCE(real_end_date, planned_end_date) <= ?', [$end])
+    $projects = ProjectSupervision::where('start_date', '<=', $end)
+        ->whereRaw('COALESCE(real_end_date, planned_end_date) >= ?', [$start])
         ->get();
 
-    $researches = ResearchSupervision::where('start_date', '>=', $start)
-        ->whereRaw('COALESCE(real_end_date, planned_end_date) <= ?', [$end])
+    $researches = ResearchSupervision::where('start_date', '<=', $end)
+        ->whereRaw('COALESCE(real_end_date, planned_end_date) >= ?', [$start])
         ->get();
 
     $count = $projects->count() + $researches->count();

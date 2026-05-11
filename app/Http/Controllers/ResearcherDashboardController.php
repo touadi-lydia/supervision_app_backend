@@ -119,7 +119,7 @@ class ResearcherDashboardController extends Controller
         ],
         [
             'name' => 'Research',
-            'value' => $researchSupervisions->count()
+            'value' => (clone $researchSupervisions)->count(),
         ],
     ];
 
@@ -165,13 +165,12 @@ class ResearcherDashboardController extends Controller
                             'status'  => $s->status,
                             'supervisor'=>$s->supervisor1->full_name,
                             'co-supervisor'=>optional($s->supervisor2)->full_name,
-                            'supervisor'=>$s->supervisor1->full_name,
-                            'co-supervisor'=>optional($s->supervisor2)->full_name,
                         ];
                     });
 
         $research = ResearchSupervision::where(function($q) use ($id) {
                             $q->where('supervisor1_id', $id)->orWhere('supervisor2_id', $id);})
+                            ->with(['supervisor1', 'supervisor2', 'researcher1'])
                     ->get()->map(function ($s) {
                         return [
                             'id'     => $s->id,
@@ -179,7 +178,7 @@ class ResearcherDashboardController extends Controller
                             'type'   => 'research',
                             'status' => $s->status,
                             'supervisor'=>$s->supervisor1->full_name,
-                            'co-supervisor'=>optional($s->supervisor2)->full_name,
+                            'co-supervisor'=>$s->supervisor2?->full_name,
                         ];
                     });
 
